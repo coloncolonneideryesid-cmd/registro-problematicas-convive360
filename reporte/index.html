@@ -45,7 +45,7 @@ main{max-width:760px;margin:0 auto;padding:18px 12px 130px}
 label.t{display:block;font-weight:700;font-size:14.5px;color:var(--t2);margin-bottom:8px}
 .req::after{content:" *";color:var(--rojo)}
 .ayuda{font-size:13px;color:var(--t3);margin-top:6px}
-input[type=text],input[type=date],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1);transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1);transition:border-color .15s,box-shadow .15s}
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235f6f86' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(0,83,187,.14)}
 input[readonly]{background:var(--fondo)}
@@ -58,6 +58,21 @@ textarea{min-height:92px;resize:vertical}
 .chip:hover{border-color:var(--azul-m)}
 .chip.sel{background:var(--azul);border-color:var(--azul);color:#fff}
 .chip.sel::before{content:"✓";font-weight:800;color:var(--azul);border-color:#fff}
+/* Buscadores (2026-12-03): acompañantes y barrio con búsqueda por nombre; nombres en formato uniforme */
+.buscador{position:relative;margin-bottom:10px}
+.buscador input{width:100%;padding-left:40px}
+.buscador::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;margin-top:-9px;border:2px solid var(--t3);border-radius:50%}
+.buscador::after{content:"";position:absolute;left:28px;top:50%;width:7px;height:2px;margin-top:6px;background:var(--t3);transform:rotate(45deg)}
+.elegidos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.elegidos:empty{display:none}
+.pildora{display:inline-flex;align-items:center;gap:6px;background:var(--azul);color:#fff;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;line-height:1.2}
+.pildora button{border:0;background:rgba(255,255,255,.22);color:#fff;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer}
+.pildora button:hover{background:rgba(255,255,255,.4)}
+.chip .area{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.chip.sel .area{color:#dfe9f8}
+.chip .marca{background:var(--azul-l);color:var(--azul);border-radius:3px}
+.chip.sel .marca{background:transparent;color:#fff}
+.sinres{font-size:14px;color:var(--t3);padding:8px 2px}
 .grupo{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--t3);margin:18px 0 8px}
 .grupo:first-child{margin-top:0}
 .aviso{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:10px;line-height:1.45}
@@ -206,8 +221,10 @@ input[type=time]:focus,input[type=number]:focus{outline:none;border-color:var(--
       </div>
       <div id="s2resto">
       <div class="campo"><label class="t">Funcionarios que participaron</label>
+        <div id="acompElegidos" class="elegidos" aria-live="polite"></div>
+        <div class="buscador"><input type="search" id="buscaAcomp" autocomplete="off" placeholder="Escriba un nombre para buscar…" aria-label="Buscar funcionarios"></div>
         <div id="chipsAcomp" class="chips"></div>
-        <div class="ayuda">Vienen marcados los acompañantes del agendamiento: quite a quien no fue y agregue a quien sí.</div></div>
+        <div class="ayuda" id="ayudaAcomp">Vienen marcados los acompañantes del agendamiento: quite a quien no fue y agregue a quien sí.</div></div>
       <div class="dos">
         <div class="campo"><label class="t req" for="fechaReal">Fecha en que se realizó</label><input type="date" id="fechaReal"></div>
         <div class="campo"><label class="t req" for="hora">Hora de inicio</label><input type="time" id="hora" step="300"></div>
@@ -332,7 +349,7 @@ input[type=time]:focus,input[type=number]:focus{outline:none;border-color:var(--
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'RP-HTML-1.3',
+  VERSION: 'RP-HTML-1.4',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio de problemáticas y agendamiento (Problematicas.gs v3.4 + Reporte.gs)
   PROBLEMATICAS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/',   // «Registrar una problemática observada»
   REVISION_ANTES_DE_ENVIAR: true, CACHE_HORAS: 24, FOTO_LADO_MAX: 1024, FOTO_CALIDAD: 0.6, FOTOS_MAX: 10
@@ -430,7 +447,7 @@ function pintar() {
 }
 function pintarFuncionarios() {
   const a = norm($('area').value);
-  opciones('funcionario', FUN.filter(f => norm(f.AREA) === a), f => f.ID_FUNCIONARIO, f => f.NOMBRE_VISIBLE, a ? 'Seleccione…' : 'Elija primero el área…');
+  opciones('funcionario', FUN.filter(f => norm(f.AREA) === a).sort(porNombre), f => f.ID_FUNCIONARIO, f => etiquetaFun(f), a ? 'Seleccione…' : 'Elija primero el área…');
 }
 function chip(cont, texto, activo, alTocar) {
   const c = document.createElement('div'); c.className = 'chip' + (activo ? ' sel' : ''); c.tabIndex = 0; c.setAttribute('role', 'checkbox');
@@ -443,10 +460,55 @@ function pintarChipsLista(id, lista, set) {
   const cont = $(id); cont.innerHTML = '';
   lista.forEach(x => chip(cont, x, set.has(x), () => { alternar(set, x); pintarChipsLista(id, lista, set); cambio(); }));
 }
+// Formato uniforme de nombres (aunque en la hoja estén en mayúsculas, minúsculas o con espacios de más)
+const MINUSC = ['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'E'];
+function nombrePropio(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().split(' ')
+    .map((p, i) => i > 0 && MINUSC.indexOf(p.toUpperCase()) >= 0 ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+}
+function areaVisible(a) {
+  const n = norm(a), op = Array.from($('area').options).find(o => o.value && norm(o.value) === n);
+  return op ? op.value : nombrePropio(a);
+}
+function etiquetaFun(f) { return nombrePropio(f.NOMBRE_VISIBLE); }
+const porNombre = (x, y) => norm(x.NOMBRE_VISIBLE) < norm(y.NOMBRE_VISIBLE) ? -1 : 1;
+const MAX_ACOMP = 10;
 function pintarAcompanantes() {
-  const cont = $('chipsAcomp'); cont.innerHTML = ''; const yo = $('funcionario').value;
+  const cont = $('chipsAcomp'); cont.innerHTML = '';
+  const yo = $('funcionario').value;
   if (yo) sel.acomp.delete(yo);
-  FUN.filter(f => f.ID_FUNCIONARIO !== yo).forEach(f => chip(cont, f.NOMBRE_VISIBLE + ' · ' + f.AREA, sel.acomp.has(f.ID_FUNCIONARIO), () => { alternar(sel.acomp, f.ID_FUNCIONARIO); pintarAcompanantes(); cambio(); }));
+  const eleg = $('acompElegidos'); eleg.innerHTML = '';
+  FUN.filter(f => sel.acomp.has(f.ID_FUNCIONARIO)).forEach(f => {
+    const p = document.createElement('span'); p.className = 'pildora'; p.textContent = etiquetaFun(f);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Quitar a ' + etiquetaFun(f));
+    b.onclick = () => { sel.acomp.delete(f.ID_FUNCIONARIO); pintarAcompanantes(); cambio(); };
+    p.appendChild(b); eleg.appendChild(p);
+  });
+  const q = norm($('buscaAcomp').value), palabras = q ? q.split(' ') : [];
+  const lista = FUN.filter(f => f.ID_FUNCIONARIO !== yo)
+    .filter(f => { const h = norm(f.NOMBRE_VISIBLE + ' ' + f.AREA); return palabras.every(w => h.indexOf(w) >= 0); })
+    .sort(porNombre);
+  pintarAcompanantes.primero = lista[0] || null;
+  lista.forEach(f => {
+    const c = document.createElement('div'); c.className = 'chip' + (sel.acomp.has(f.ID_FUNCIONARIO) ? ' sel' : ''); c.tabIndex = 0;
+    c.setAttribute('role', 'checkbox'); c.setAttribute('aria-checked', String(sel.acomp.has(f.ID_FUNCIONARIO)));
+    c.dataset.grupo = 'acomp'; c.dataset.v = f.ID_FUNCIONARIO;
+    c.onclick = () => elegirAcomp(f); c.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); elegirAcomp(f); } };
+    const nom = document.createElement('span'), txt = etiquetaFun(f), i = palabras.length ? norm(txt).indexOf(palabras[0]) : -1;
+    if (i >= 0) { nom.append(txt.slice(0, i)); const m = document.createElement('span'); m.className = 'marca'; m.textContent = txt.slice(i, i + palabras[0].length); nom.append(m, txt.slice(i + palabras[0].length)); }
+    else nom.textContent = txt;
+    const ar = document.createElement('span'); ar.className = 'area'; ar.textContent = areaVisible(f.AREA);
+    const caja = document.createElement('span'); caja.append(nom, ar); c.appendChild(caja); cont.appendChild(c);
+  });
+  if (!lista.length) { const d = document.createElement('div'); d.className = 'sinres'; d.textContent = 'Nadie coincide con «' + $('buscaAcomp').value.trim() + '».'; cont.appendChild(d); }
+  $('ayudaAcomp').textContent = sel.acomp.size ? sel.acomp.size + ' de ' + MAX_ACOMP + ' participantes elegidos' + '. Quite a quien no fue y agregue a quien sí.'
+    : 'Opcional, hasta ' + MAX_ACOMP + '. Escriba parte del nombre y toque la persona (o pulse Enter para elegir la primera). Quite a quien no fue y agregue a quien sí.';
+}
+function elegirAcomp(f) {
+  if (MAX_ACOMP && !sel.acomp.has(f.ID_FUNCIONARIO) && sel.acomp.size >= MAX_ACOMP) { $('ayudaAcomp').textContent = 'Máximo ' + MAX_ACOMP + ': quite a alguien para agregar otro.'; return; }
+  sel.acomp.has(f.ID_FUNCIONARIO) ? sel.acomp.delete(f.ID_FUNCIONARIO) : sel.acomp.add(f.ID_FUNCIONARIO);
+  if ($('buscaAcomp').value) { $('buscaAcomp').value = ''; $('buscaAcomp').focus(); }
+  pintarAcompanantes(); cambio();
 }
 function pintarEntidades() {
   const cont = $('chipsEnt'); cont.innerHTML = ''; const ning = LISTAS.sin_articulacion;
@@ -843,7 +905,7 @@ function restaurarBorrador() {
   $('area').value = b.campos.area || ''; pintarFuncionarios();
   CAMPOS.forEach(c => { if (c !== 'area' && b.campos[c] !== undefined) $(c).value = b.campos[c]; });
   fotos = b.fotos || []; pintarFotos();
-  pintarAcompanantes(); pintarEntidades(); pintarProblematicas(); pintarChipsLista('chipsPob', LISTAS.poblacion || [], sel.pob);
+  $('buscaAcomp').value = ''; pintarAcompanantes(); pintarEntidades(); pintarProblematicas(); pintarChipsLista('chipsPob', LISTAS.poblacion || [], sel.pob);
   pintarChipsLista('chipsAsp', LISTAS.aspectos || [], sel.asp); pintarChipsLista('chipsComp', LISTAS.tipo_compromisos || [], sel.comp);
   if (ACT) { const ac = $('accion').value; pintarActividad(); pintarAcciones(); $('accion').value = b.campos.accion || ac; mostrar('scEstado', '✓ Actividad: <b>' + esc(ACT.codigo) + '</b>', 'ok'); }
   if (hayPunto()) setTimeout(revisarPunto, 0);
@@ -886,7 +948,7 @@ function filasResumen() {
   return [
     ['Actividad', ACT ? ACT.codigo + ' · ' + ACT.nombre : ''],
     ['Reporta', (fun.NOMBRE_VISIBLE || '') + ' · ' + $('area').value],
-    ['Participaron', FUN.filter(f => sel.acomp.has(f.ID_FUNCIONARIO)).map(f => f.NOMBRE_VISIBLE).join(', ')],
+    ['Participaron', FUN.filter(f => sel.acomp.has(f.ID_FUNCIONARIO)).map(f => etiquetaFun(f)).join(', ')],
     ['Cuándo', $('fechaReal').value + ' · ' + $('hora').value + ($('duracion').value && LISTAS.duraciones ? ' · ' + LISTAS.duraciones[$('duracion').value] : '')],
     ['Dónde', (LISTAS.modalidades || {})[$('modalidad').value] + ' · ' + $('lugar').value + ' · ' + $('direccion').value.trim()],
     ['Punto', hayPunto() && !esVirtual() ? ($('puntoOrigen').value === 'GPS' ? 'Capturado con GPS' : 'Marcado en el mapa') + ($('lat').dataset.barrio && porCod()[$('lat').dataset.barrio] ? ' · ' + porCod()[$('lat').dataset.barrio].NOMBRE_VISIBLE : '') + coincideTxt() : ''],
@@ -954,7 +1016,7 @@ function nuevo() {
   $('f').reset(); idEnvio = nuevoId(); ACT = null; fotos = []; Object.values(sel).forEach(s => s.clear());
   $('area').value = area; pintarFuncionarios(); $('funcionario').value = fun;
   ['armas', 'requisados', 'capturas'].forEach(id => $(id).value = '0'); $('spa').value = 'NO'; delete $('accionBox').dataset.hay;
-  pintarAcompanantes(); pintarEntidades(); pintarProblematicas(); pintarChipsLista('chipsPob', LISTAS.poblacion || [], sel.pob);
+  $('buscaAcomp').value = ''; pintarAcompanantes(); pintarEntidades(); pintarProblematicas(); pintarChipsLista('chipsPob', LISTAS.poblacion || [], sel.pob);
   pintarChipsLista('chipsAsp', LISTAS.aspectos || [], sel.asp); pintarChipsLista('chipsComp', LISTAS.tipo_compromisos || [], sel.comp); pintarFotos();
   ocultar('tarjetaActividad'); ocultar('scEstado'); ocultar('errores'); $('lat').dataset.barrio = ''; revisarPunto(); $('esperadosTxt').textContent = '';
   $('exito').classList.add('oculto'); $('f').classList.remove('oculto'); $('barraEnviar').classList.remove('oculto');
@@ -967,6 +1029,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('codigoSC').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); buscarActividad(); } });
   $('area').addEventListener('change', () => { pintarFuncionarios(); pintarAcompanantes(); cambio(); });
   $('funcionario').addEventListener('change', () => { pintarAcompanantes(); cambio(); });
+  $('buscaAcomp').addEventListener('input', () => pintarAcompanantes());
+  $('buscaAcomp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if ($('buscaAcomp').value.trim() && pintarAcompanantes.primero) elegirAcomp(pintarAcompanantes.primero); }
+    if (e.key === 'Escape') { $('buscaAcomp').value = ''; pintarAcompanantes(); }
+  });
   $('asistExacto').addEventListener('input', autoRango);
   ['fechaReal', 'hora', 'direccion', 'queSeHizo', 'asistExacto', 'entOtra', 'armas', 'requisados', 'capturas', 'descComp', 'obs', 'motivoNoOtro'].forEach(id => $(id).addEventListener('input', cambio));
   ['fechaReal', 'hora', 'duracion', 'modalidad', 'lugar', 'programa', 'asistentes', 'participacion', 'fp', 'acompFp', 'spa', 'resultado', 'percAntes', 'percDespues', 'compromisos', 'seguimiento',
