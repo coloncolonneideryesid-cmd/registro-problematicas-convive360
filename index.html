@@ -45,7 +45,7 @@ main{max-width:760px;margin:0 auto;padding:18px 12px 130px}
 label.t{display:block;font-weight:700;font-size:14.5px;color:var(--t2);margin-bottom:8px}
 .req::after{content:" *";color:var(--rojo)}
 .ayuda{font-size:13px;color:var(--t3);margin-top:6px}
-input[type=text],input[type=date],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1);transition:border-color .15s,box-shadow .15s}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1);transition:border-color .15s,box-shadow .15s}
 select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235f6f86' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(0,83,187,.14)}
 input[readonly]{background:var(--fondo)}
@@ -58,6 +58,21 @@ textarea{min-height:92px;resize:vertical}
 .chip:hover{border-color:var(--azul-m)}
 .chip.sel{background:var(--azul);border-color:var(--azul);color:#fff}
 .chip.sel::before{content:"✓";font-weight:800;color:var(--azul);border-color:#fff}
+/* Buscadores (2026-12-03): acompañantes y barrio con búsqueda por nombre; nombres en formato uniforme */
+.buscador{position:relative;margin-bottom:10px}
+.buscador input{width:100%;padding-left:40px}
+.buscador::before{content:"";position:absolute;left:14px;top:50%;width:14px;height:14px;margin-top:-9px;border:2px solid var(--t3);border-radius:50%}
+.buscador::after{content:"";position:absolute;left:28px;top:50%;width:7px;height:2px;margin-top:6px;background:var(--t3);transform:rotate(45deg)}
+.elegidos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.elegidos:empty{display:none}
+.pildora{display:inline-flex;align-items:center;gap:6px;background:var(--azul);color:#fff;border-radius:999px;padding:6px 6px 6px 12px;font-size:14px;line-height:1.2}
+.pildora button{border:0;background:rgba(255,255,255,.22);color:#fff;width:24px;height:24px;border-radius:50%;font-size:15px;line-height:1;cursor:pointer}
+.pildora button:hover{background:rgba(255,255,255,.4)}
+.chip .area{display:block;font-size:12px;color:var(--t3);margin-top:2px}
+.chip.sel .area{color:#dfe9f8}
+.chip .marca{background:var(--azul-l);color:var(--azul);border-radius:3px}
+.chip.sel .marca{background:transparent;color:#fff}
+.sinres{font-size:14px;color:var(--t3);padding:8px 2px}
 .grupo{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--t3);margin:18px 0 8px}
 .grupo:first-child{margin-top:0}
 .aviso{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:10px;line-height:1.45}
@@ -167,8 +182,10 @@ footer{text-align:center;font-size:12px;color:var(--t3);padding:8px 0 0;line-hei
           <select id="funcionario"><option value="">Elija primero el área…</option></select></div>
       </div>
       <div class="campo"><label class="t">Funcionarios que acompañaron la visita</label>
+        <div id="acompElegidos" class="elegidos" aria-live="polite"></div>
+        <div class="buscador"><input type="search" id="buscaAcomp" autocomplete="off" placeholder="Escriba un nombre para buscar…" aria-label="Buscar funcionarios"></div>
         <div id="chipsAcomp" class="chips"></div>
-        <div class="ayuda">Opcional. Queda registrado quién más estuvo en el territorio.</div></div>
+        <div class="ayuda" id="ayudaAcomp">Opcional. Queda registrado quién más estuvo en el territorio.</div></div>
       <div class="campo"><label class="t req">¿Cómo se levantó la información?</label>
         <div class="opciones" id="verificacion">
           <div class="opcion" data-v="TERRENO"><b>Verificación en terreno</b>Estuve en el punto y lo constaté.</div>
@@ -193,6 +210,10 @@ footer{text-align:center;font-size:12px;color:var(--t3);padding:8px 0 0;line-hei
         <div id="mapa"></div>
         <div id="aquiInfo" class="aviso info oculto"></div>
         <div class="ayuda">🔵 Punto azul = donde usted está ahora (el círculo es la precisión del GPS). 🔴 Punto rojo = el punto que quedará en el registro (botón «📍 Capturar»). Toque un barrio para elegirlo.</div></div>
+      <div class="campo"><label class="t" for="buscaBarrio">Buscar barrio por nombre</label>
+        <div class="buscador" style="margin-bottom:0"><input type="search" id="buscaBarrio" autocomplete="off" placeholder="Escriba al menos 3 letras del barrio o sector…" aria-label="Buscar barrio por nombre"></div>
+        <div id="sugBarrioNom" class="sug oculto"></div>
+        <div class="ayuda">Al elegirlo se llenan solos la UPZ y el barrio. También puede elegirlos en las listas.</div></div>
       <div class="campo"><label class="t req" for="upz">UPZ</label>
         <select id="upz"><option value="">Seleccione…</option>
           <option value="32">32 · San Blas</option><option value="33">33 · Sosiego</option><option value="34">34 · 20 de Julio</option>
@@ -374,7 +395,7 @@ footer{text-align:center;font-size:12px;color:var(--t3);padding:8px 0 0;line-hei
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar; ver C-03_GUIA_DE_DESPLIEGUE.md) ══════════════ */
 const CONFIG = {
-  VERSION: 'B2-3.3',
+  VERSION: 'B2-3.4',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // proyecto Apps Script con Problematicas.gs
   FORM_C_URL: 'https://docs.google.com/forms/d/1RGfVaGkzmmUNXLKkWn1Wm2LsNo_8K48yCzBN41Vx6XE/viewform',
   // B2-3.3 (Módulo 2): formulario HTML del Agendamiento. Si está puesto, «Agendar» lo abre con el caso ya elegido (?caso=&barrio=).
@@ -506,15 +527,60 @@ const SIGLA = { 'SEGURIDAD': 'SEG', 'JUSTICIA SOCIAL': 'JUS', 'TEJIDO SOCIAL': '
 function pintarFuncionarios() {
   const area = $('area').value, actual = $('funcionario').value;
   const lista = area ? FUN.filter(f => claveArea(f.AREA) === claveArea(area)) : [];
-  opciones('funcionario', lista, f => f.ID_FUNCIONARIO, f => f.NOMBRE_VISIBLE,
+  lista.sort(porNombre);
+  opciones('funcionario', lista, f => f.ID_FUNCIONARIO, f => etiquetaFun(f),
     !area ? 'Elija primero el área…' : (lista.length ? 'Seleccione…' : 'No hay funcionarios activos en esta área'));
   if (lista.some(f => f.ID_FUNCIONARIO === actual)) $('funcionario').value = actual;
 }
+// Formato uniforme de nombres (aunque en la hoja estén en mayúsculas, minúsculas o con espacios de más)
+const MINUSC = ['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'E'];
+function nombrePropio(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase().split(' ')
+    .map((p, i) => i > 0 && MINUSC.indexOf(p.toUpperCase()) >= 0 ? p : p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+}
+function areaVisible(a) {
+  const n = norm(a), op = Array.from($('area').options).find(o => o.value && norm(o.value) === n);
+  return op ? op.value : nombrePropio(a);
+}
+function etiquetaFun(f) { return nombrePropio(f.NOMBRE_VISIBLE); }
+const porNombre = (x, y) => norm(x.NOMBRE_VISIBLE) < norm(y.NOMBRE_VISIBLE) ? -1 : 1;
+const MAX_ACOMP = 0;
 function pintarAcompanantes() {
-  const yo = $('funcionario').value, c = $('chipsAcomp'); c.innerHTML = '';
-  sel.acomp.delete(yo);
-  FUN.filter(f => f.ID_FUNCIONARIO !== yo).forEach(f => c.appendChild(chip(f.NOMBRE_VISIBLE + ' · ' + (SIGLA[claveArea(f.AREA)] || ''), f.ID_FUNCIONARIO, 'acomp')));
-  marcarChips();
+  const cont = $('chipsAcomp'); cont.innerHTML = '';
+  const yo = $('funcionario').value;
+  if (yo) sel.acomp.delete(yo);
+  const eleg = $('acompElegidos'); eleg.innerHTML = '';
+  FUN.filter(f => sel.acomp.has(f.ID_FUNCIONARIO)).forEach(f => {
+    const p = document.createElement('span'); p.className = 'pildora'; p.textContent = etiquetaFun(f);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = '×'; b.setAttribute('aria-label', 'Quitar a ' + etiquetaFun(f));
+    b.onclick = () => { sel.acomp.delete(f.ID_FUNCIONARIO); pintarAcompanantes(); cambio(); };
+    p.appendChild(b); eleg.appendChild(p);
+  });
+  const q = norm($('buscaAcomp').value), palabras = q ? q.split(' ') : [];
+  const lista = FUN.filter(f => f.ID_FUNCIONARIO !== yo)
+    .filter(f => { const h = norm(f.NOMBRE_VISIBLE + ' ' + f.AREA); return palabras.every(w => h.indexOf(w) >= 0); })
+    .sort(porNombre);
+  pintarAcompanantes.primero = lista[0] || null;
+  lista.forEach(f => {
+    const c = document.createElement('div'); c.className = 'chip' + (sel.acomp.has(f.ID_FUNCIONARIO) ? ' sel' : ''); c.tabIndex = 0;
+    c.setAttribute('role', 'checkbox'); c.setAttribute('aria-checked', String(sel.acomp.has(f.ID_FUNCIONARIO)));
+    c.dataset.grupo = 'acomp'; c.dataset.v = f.ID_FUNCIONARIO;
+    c.onclick = () => elegirAcomp(f); c.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); elegirAcomp(f); } };
+    const nom = document.createElement('span'), txt = etiquetaFun(f), i = palabras.length ? norm(txt).indexOf(palabras[0]) : -1;
+    if (i >= 0) { nom.append(txt.slice(0, i)); const m = document.createElement('span'); m.className = 'marca'; m.textContent = txt.slice(i, i + palabras[0].length); nom.append(m, txt.slice(i + palabras[0].length)); }
+    else nom.textContent = txt;
+    const ar = document.createElement('span'); ar.className = 'area'; ar.textContent = areaVisible(f.AREA);
+    const caja = document.createElement('span'); caja.append(nom, ar); c.appendChild(caja); cont.appendChild(c);
+  });
+  if (!lista.length) { const d = document.createElement('div'); d.className = 'sinres'; d.textContent = 'Nadie coincide con «' + $('buscaAcomp').value.trim() + '».'; cont.appendChild(d); }
+  $('ayudaAcomp').textContent = sel.acomp.size ? 'Acompañantes elegidos: ' + sel.acomp.size + '. Queda registrado quién más estuvo en el territorio.'
+    : 'Opcional. Escriba parte del nombre y toque la persona (o pulse Enter para elegir la primera). Queda registrado quién más estuvo en el territorio.';
+}
+function elegirAcomp(f) {
+  if (MAX_ACOMP && !sel.acomp.has(f.ID_FUNCIONARIO) && sel.acomp.size >= MAX_ACOMP) { $('ayudaAcomp').textContent = 'Máximo ' + MAX_ACOMP + ': quite a alguien para agregar otro.'; return; }
+  sel.acomp.has(f.ID_FUNCIONARIO) ? sel.acomp.delete(f.ID_FUNCIONARIO) : sel.acomp.add(f.ID_FUNCIONARIO);
+  if ($('buscaAcomp').value) { $('buscaAcomp').value = ''; $('buscaAcomp').focus(); }
+  pintarAcompanantes(); cambio();
 }
 
 /* ══════════════ PROBLEMÁTICA ══════════════ */
@@ -566,6 +632,26 @@ function modoOtro(activo) {
     $('barrio').focus();
   } else { $('barrio').value = ''; $('sug').classList.add('oculto'); }
   pintarSugerenciaMapa(); actualizarMapa(); cambio();
+}
+// Buscador de barrio por nombre (todas las palabras, sin importar tildes) y por sus otros nombres
+function buscarBarrioNombre() {
+  const q = norm($('buscaBarrio').value), box = $('sugBarrioNom'), palabras = q ? q.split(' ') : [];
+  if (q.length < 3) { box.classList.add('oculto'); box.innerHTML = ''; return; }
+  const m = {}; (CAT.TERRITORIO || []).forEach(t => { m[t.COD_BARRIO] = t; });
+  const items = (CAT.TERRITORIO || []).map(t => ({ t, clave: norm(t.NOMBRE_VISIBLE), via: '' }));
+  (CAT.ALIAS_BARRIO || []).forEach(a => { const t = m[a.COD_BARRIO]; if (t) items.push({ t, clave: norm(a.ALIAS_NORMALIZADO), via: a.ALIAS_NORMALIZADO }); });
+  const vistos = new Set(), res = [];
+  items.forEach(i => { if (palabras.every(w => i.clave.indexOf(w) >= 0) && !vistos.has(i.t.COD_BARRIO)) { vistos.add(i.t.COD_BARRIO); res.push(i); } });
+  res.sort((a, b) => (a.clave.indexOf(palabras[0]) - b.clave.indexOf(palabras[0])) || a.t.NOMBRE_VISIBLE.localeCompare(b.t.NOMBRE_VISIBLE, 'es'));
+  box.innerHTML = '';
+  res.slice(0, 10).forEach(i => {
+    const d = document.createElement('div');
+    d.innerHTML = esc(i.t.NOMBRE_VISIBLE) + ' <small>· UPZ ' + esc(i.t.UPZ) + ' · ' + esc(i.t.ZONA || 'zona en revisión') + ' · ' + esc(i.t.COD_BARRIO) + (i.via ? ' · también «' + esc(i.via.toLowerCase()) + '»' : '') + '</small>';
+    d.onclick = () => { box.classList.add('oculto'); $('buscaBarrio').value = ''; elegirBarrio(i.t); cambio(); };
+    box.appendChild(d);
+  });
+  if (!res.length) box.innerHTML = '<div><small>Sin coincidencias. Escriba de otra forma o elija la UPZ y el barrio en las listas.</small></div>';
+  box.classList.remove('oculto');
 }
 function buscarBarrio() {
   const q = norm($('barrio').value), box = $('sug');
@@ -1105,7 +1191,8 @@ function cerrarDescarte() {
 }
 function pintarFunDesc() {
   const area = $('dArea').value, lista = area ? FUN.filter(f => claveArea(f.AREA) === claveArea(area)) : [];
-  opciones('dFun', lista, f => f.ID_FUNCIONARIO, f => f.NOMBRE_VISIBLE, !area ? 'Elija primero el área…' : (lista.length ? 'Seleccione…' : 'No hay funcionarios activos en esta área'));
+  lista.sort(porNombre);
+  opciones('dFun', lista, f => f.ID_FUNCIONARIO, f => etiquetaFun(f), !area ? 'Elija primero el área…' : (lista.length ? 'Seleccione…' : 'No hay funcionarios activos en esta área'));
 }
 async function consultarDescarte() {
   const cod = $('dCodigo').value.trim().toUpperCase(); $('dCodigo').value = cod;
@@ -1180,6 +1267,13 @@ function ocultar(id) { $(id).classList.add('oculto'); }
 document.addEventListener('DOMContentLoaded', () => {
   $('area').addEventListener('change', () => { pintarFuncionarios(); pintarAcompanantes(); cambio(); });
   $('funcionario').addEventListener('change', () => { pintarAcompanantes(); cambio(); });
+  $('buscaAcomp').addEventListener('input', () => pintarAcompanantes());
+  $('buscaAcomp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); if ($('buscaAcomp').value.trim() && pintarAcompanantes.primero) elegirAcomp(pintarAcompanantes.primero); }
+    if (e.key === 'Escape') { $('buscaAcomp').value = ''; pintarAcompanantes(); }
+  });
+  $('buscaBarrio').addEventListener('input', buscarBarrioNombre);
+  $('buscaBarrio').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const p = document.querySelector('#sugBarrioNom div'); if (p && p.onclick) p.onclick(); } });
   $('upz').addEventListener('change', () => { if (barrioElegido && barrioElegido.UPZ !== $('upz').value) elegirBarrio(null); pintarBarrios(); cambio(); });
   $('barrioSel').addEventListener('change', () => { if (esOtro()) modoOtro(true); else elegirBarrio(porCod()[$('barrioSel').value] || null); });
   $('barrio').addEventListener('input', buscarBarrio);
