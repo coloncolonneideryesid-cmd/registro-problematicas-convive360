@@ -89,8 +89,8 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:va
   <section class="sec">
     <h2><span class="n">2</span>Buscar un caso</h2>
     <div class="cuerpo">
-      <div class="campo"><label class="t" for="buscar">Por código</label>
-        <div class="fila"><input type="search" id="buscar" placeholder="DT-AAAAMMDD-NNN" autocomplete="off" autocapitalize="characters"><button type="button" class="btn gr" id="btnBuscar">Ver</button></div></div>
+      <div class="campo"><label class="t" for="buscar">Por código <span class="ayuda" style="display:inline">(del caso DT, o de una actividad SC, un reporte RP o un compromiso CP)</span></label>
+        <div class="fila"><input type="search" id="buscar" placeholder="DT-, SC-, RP- o CP-AAAAMMDD-NNN" autocomplete="off" autocapitalize="characters"><button type="button" class="btn gr" id="btnBuscar">Ver</button></div></div>
       <div class="campo"><label class="t" for="barrio">Por barrio</label>
         <div class="fila"><select id="barrio"><option value="">Elija el barrio…</option></select><button type="button" class="btn gr" id="btnBarrio">Ver casos</button></div></div>
       <div id="avisoBuscar" class="aviso oculto"></div>
@@ -114,7 +114,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:va
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'EXP-HTML-1.0',
+  VERSION: 'EXP-HTML-1.1',   // 1.1: acepta también SC-, RP- y CP- (lleva al caso al que pertenecen)
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio (Problematicas.gs v3.7 + Expediente.gs)
   COMPROMISOS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/compromisos/',
   CACHE_HORAS: 24
@@ -135,6 +135,7 @@ const EST_CP = { PENDIENTE: ['Pendiente', 'v'], VENCIDO: ['Vencido', 'r'], CUMPL
   CANCELADO: ['Cancelado', ''], 'SIN ESTRUCTURA': ['Sin estructura', ''] };
 const ins = (mapa, e) => { const x = mapa[e] || [e || '—', '']; return '<span class="ins ' + x[1] + '">' + esc(x[0]) + '</span>'; };
 let INI = null, FUN = [];
+const DESDE = { SC: 'la actividad', RP: 'el reporte', CP: 'el compromiso' };
 
 async function api(params) {
   let d;
@@ -186,7 +187,7 @@ function pintarFuncionarios() {
 }
 const yoId = () => $('funcionario').value;
 function falta() { if (yoId()) return false; mostrar('avisoBuscar', 'Elija primero su área y su nombre.', 'alerta'); return true; }
-function error(e) { mostrar('avisoBuscar', esc(e.message), e.estado === 'not_found' || e.estado === 'sin_permiso' ? 'alerta' : 'error'); }
+function error(e) { mostrar('avisoBuscar', esc(e.message), e.estado === 'not_found' || e.estado === 'sin_permiso' || e.estado === 'sin_caso' ? 'alerta' : 'error'); }
 
 /* ══════════════ BARRIO ══════════════ */
 async function verBarrio() {
@@ -208,10 +209,13 @@ async function abrir(cod) {
   cod = String(cod || '').trim().toUpperCase();
   ocultar('avisoBuscar');
   if (falta()) return;
-  if (!/^DTH?-\d{8}-\d{3}$/.test(cod)) { mostrar('avisoBuscar', 'El código tiene la forma DT-AAAAMMDD-NNN (o DTH- para los históricos).', 'error'); return; }
+  cod = cod.replace(/^SC[\s_-]*(?=\d)/, 'SC-');
+  if (!/^(DTH?|SC|RP|CP)-\d{8}-\d{3}$/.test(cod)) { mostrar('avisoBuscar', 'Escriba un código DT-, DTH-, SC-, RP- o CP- con la forma XX-AAAAMMDD-NNN.', 'error'); return; }
   let d;
   try { d = await api({ recurso: 'expediente', codigo: cod, id_funcionario: yoId() }); } catch (e) { ocultar('secExp'); error(e); return; }
   pintar(d);
+  if (d.desde) mostrar('avisoBuscar', 'Se llegó desde ' + esc(DESDE[d.desde.tipo] || '') + ' <b>' + esc(d.desde.codigo) + '</b>' + (d.desde.actividad ? ' (actividad ' + esc(d.desde.actividad) + ')' : '') +
+    ', que pertenece al caso <b>' + esc(d.ficha.id_problematica) + '</b>.', 'info');
   $('secExp').classList.remove('oculto');
   $('secExp').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
