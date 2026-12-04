@@ -119,8 +119,9 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:va
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'CP-HTML-1.0',
+  VERSION: 'CP-HTML-1.1',   // 1.1 (fase 3.3): enlace «Ver expediente» del caso
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio del Reporte (Problematicas.gs v3.6 + Compromisos.gs)
+  EXPEDIENTE_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/expediente/',
   CACHE_HORAS: 24
 };
 /* ══════════════ UTILIDADES ══════════════ */
@@ -282,7 +283,7 @@ function pintarDetalle() {
     f('Fecha límite', esc(fechaCorta(c.fecha_limite)) + (c.fecha_limite_original && c.fecha_limite_original !== c.fecha_limite ? ' <span class="ayuda">(original: ' + esc(fechaCorta(c.fecha_limite_original)) + ')</span>' : '')) +
     f('Cambios de fecha', c.cambios_fecha ? esc(c.cambios_fecha + ' de 2') : '') + f('Tipo', esc(c.tipo)) + f('Responsable', esc(resp)) +
     f('Seguimiento', esc(c.seguimiento_id)) + f('Zona', esc(c.zona)) + f('Actividad', esc(c.codigo_actividad) + (c.codigo_reporte ? ' · ' + esc(c.codigo_reporte) : '')) +
-    f('Caso', esc(c.id_problematica)) + f('Evidencia', esc(c.evidencia)) + f('Su relación', esc(RELACION_TXT[c.relacion] || '')) + '</table>';
+    f('Caso', esc(c.id_problematica) + (/^DTH?-\d{8}-\d{3}$/.test(c.id_problematica || '') ? ' · <a href="' + esc(CONFIG.EXPEDIENTE_URL + '?codigo=' + encodeURIComponent(c.id_problematica)) + '">Ver expediente</a>' : '')) + f('Evidencia', esc(c.evidencia)) + f('Su relación', esc(RELACION_TXT[c.relacion] || '')) + '</table>';
   $('detHist').innerHTML = (c.historial && c.historial.length) ? '<div class="hist"><b>Historial</b><ul>' + c.historial.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul></div>' : '';
   const acc = c.acciones || [];
   $('detAcciones').innerHTML = acc.map(a => '<button type="button" class="btn pq ' + ACCION[a].cls + '" data-a="' + a + '">' + esc(ACCION[a].txt) + '</button>').join('');
