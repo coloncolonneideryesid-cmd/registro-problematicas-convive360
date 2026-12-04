@@ -177,7 +177,7 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
   </nav>
   <div id="progreso"><div></div></div>
 </header>
-<div id="banners"><div id="bannerBorrador" class="aviso info oculto"></div></div>
+<div id="banners"><div id="bannerBorrador" class="aviso info oculto"></div><div id="bannerSesion" class="aviso info oculto"></div></div>
 
 <main>
   <div id="cargando">Cargando catálogos…<br><small>La primera vez del día puede tardar hasta un minuto; después abre de inmediato.</small></div>
@@ -247,10 +247,11 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
 
     <!-- 3 · LA ACTIVIDAD -->
     <section class="sec" id="s3"><h2><span class="n">3</span>La actividad<span class="estado" id="est3"></span></h2><div class="cuerpo">
-      <div class="campo"><label class="t req" for="nombre">Nombre de la actividad</label>
-        <input type="text" id="nombre" class="pii" maxlength="120" placeholder="Ej.: Recorrido de prevención en el parque principal"></div>
-      <div class="campo"><label class="t req" for="descripcion">Descripción</label>
-        <textarea id="descripcion" class="pii" maxlength="1000" placeholder="Qué se va a hacer y con quién. Sin nombres, teléfonos ni documentos de ciudadanos."></textarea></div>
+      <div class="campo"><label class="t req" for="nombre">Nombre de la actividad <span class="contador" id="contNombre"></span></label>
+        <input type="text" id="nombre" class="pii" maxlength="400" placeholder="Ej.: Recorrido de prevención en el parque principal"></div>
+      <div class="campo"><label class="t req" for="descripcion">Descripción <span class="contador" id="contDesc"></span></label>
+        <textarea id="descripcion" class="pii" maxlength="3000" placeholder="Qué se va a hacer y con quién. Sin nombres, teléfonos ni documentos de ciudadanos."></textarea>
+        <div id="avisoTextos" class="aviso alerta oculto"></div></div>
       <div class="campo"><label class="t req" for="enfoque">Enfoque</label>
         <select id="enfoque"><option value="">Seleccione…</option>
           <option value="PREVENCION">Prevención</option><option value="CONTROL">Control</option>
@@ -293,6 +294,10 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
         <div class="campo"><label class="t req" for="hora">Hora de inicio</label><input type="time" id="hora" step="300"></div>
       </div>
       <div id="avisoFecha" class="aviso alerta oculto"></div>
+      <div class="campo oculto" id="bloqueTardia" style="margin-top:12px"><label class="t req" for="motivoTardia">¿Por qué se agenda después de realizada?</label>
+        <select id="motivoTardia"><option value="">Seleccione…</option></select>
+        <input type="text" id="motivoTardiaOtro" class="pii oculto" maxlength="150" placeholder="¿Cuál? (sin datos personales)" style="margin-top:8px">
+        <div class="ayuda">Queda registrado. Al terminar podrá reportarla de inmediato.</div></div>
       <div class="campo" style="margin-top:18px"><label class="t req" for="duracion">Duración</label>
         <select id="duracion"><option value="">Seleccione…</option></select>
         <div class="ayuda">El evento de Calendar dura lo que indique aquí.</div></div>
@@ -314,6 +319,8 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
     <dl class="resumen" id="exitoResumen"></dl>
     <div id="exitoAvisos"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <a class="btn az oculto" id="btnReportarYa" href="#">Reportar ahora esta actividad</a>
+      <button type="button" class="btn nv" id="btnSesion">Agendar otra sesión de esta actividad</button>
       <button type="button" class="btn nv" id="btnMismoCaso">Agendar otra para el mismo caso</button>
       <button type="button" class="btn gr" id="btnOtra">Agendar otra actividad</button>
     </div>
@@ -336,7 +343,7 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'AG-HTML-1.5',
+  VERSION: 'AG-HTML-1.6',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio del formulario de problemáticas (Problematicas.gs v3.2 + Agendamiento.gs)
   REVISION_ANTES_DE_ENVIAR: true,
   CACHE_HORAS: 24, DIAS_MAX_ATRAS: 30, MAX_SECUNDARIAS: 2
@@ -357,6 +364,10 @@ function mostrar(id, html, tipo) { const el = $(id); el.className = 'aviso ' + (
 function ocultar(id) { $(id).classList.add('oculto'); }
 const sel = { acomp: new Set(), art: new Set(), sec: new Set() };
 let CAT = null, FUN = [], LISTAS = null, tipoAtencion = '', casos = [], casoElegido = null, idEnvio = nuevoId(), restaurando = false, ultimoEnvio = null, pedidoCasos = 0;
+/* AG-HTML-1.6 · Ronda 1 (02g): sesiones de una misma actividad y motivo del agendamiento tardío */
+let serieSC = '', sesiones = [], ultimoCodigo = '';
+const MOTIVOS_TARDIA_RESPALDO = ['Surgió sin aviso (urgencia o convocatoria del mismo día)', 'Se me olvidó agendarla antes', 'Falla de conexión o del formulario', 'Otro'];
+const MAX_NOMBRE = 120, MAX_DESC = 1000, NOMBRE_LARGO = 90;
 let soloCaso = false;   // AG-HTML 1.2: si el caso llegó por su código, se muestra solo ese (los demás del barrio, a pedido)
 
 async function api(params) {
@@ -416,6 +427,7 @@ const barrioPor = c => (CAT.TERRITORIO || []).find(b => b.COD_BARRIO === c);
 
 function pintar() {
   opciones('motivoTrans', LISTAS.motivos_transversal || [], x => x, x => x);
+  opciones('motivoTardia', LISTAS.motivos_tardia || MOTIVOS_TARDIA_RESPALDO, x => x, x => x);
   opciones('enmarca', LISTAS.enmarca || [], x => x, x => x);
   comoTarjetas('motivoTrans'); comoTarjetas('enmarca');
   comoTarjetas('enfoque', { desc: { PREVENCION: 'Sensibilización y reducción de riesgos', CONTROL: 'Supervisión y orden en zonas vulnerables',
@@ -738,10 +750,10 @@ function faltanSeccion() {
   return [
     [v('area'), v('funcionario')],
     [!!tipoAtencion, territorioOk(), tipoAtencion === 'CASO' ? !!casoElegido : (trans ? v('motivoTrans') && ($('motivoTrans').value !== 'Otro' || $('motivoTransOtro').value.trim().length >= 5) : false)],
-    [$('nombre').value.trim().length >= 5 && !textoSinSentido_($('nombre').value, 1), $('descripcion').value.trim().length >= 10 && !textoSinSentido_($('descripcion').value, 2), v('enfoque'), v('tipoAct'), v('enmarca'), art],
+    [$('nombre').value.trim().length >= 5 && $('nombre').value.trim().length <= MAX_NOMBRE && !textoSinSentido_($('nombre').value, 1), $('descripcion').value.trim().length >= 10 && $('descripcion').value.trim().length <= MAX_DESC && !textoSinSentido_($('descripcion').value, 2), v('enfoque'), v('tipoAct'), v('enmarca'), art],
     [v('principal'), sel.sec.size <= CONFIG.MAX_SECUNDARIAS],
     [v('modalidad'), $('direccion').value.trim().length >= minDireccion() && !textoSinSentido_($('direccion').value, 0), v('fechaAct') && fechaRango().ok, /^\d{2}:\d{2}$/.test($('hora').value), v('duracion'), v('asistentes'),
-     ![...document.querySelectorAll('.pii')].some(el => tienePii(el.value))]
+     ![...document.querySelectorAll('.pii')].some(el => tienePii(el.value)), !problemaTardia(), !problemaSesion()]
   ].map(a => ({ total: a.length, faltan: a.filter(x => !x).length }));
 }
 const TECLADO_ = ['asdf', 'sdfg', 'dfgh', 'fghj', 'ghjk', 'hjkl', 'qwer', 'wert', 'erty', 'zxcv', 'xcvb', 'cvbn', 'vbnm', 'jklñ'];
@@ -781,8 +793,10 @@ function validar() {
   if (tipoAtencion && !territorioOk()) add(v('upz') ? 'Elija el barrio' : 'Elija la UPZ y el barrio', v('upz') ? 'barrio' : 'upz');
   if (tipoAtencion === 'CASO' && !casoElegido) add('Elija el caso que atiende', 'casos');
   if ($('nombre').value.trim().length < 5) add('Escriba el nombre de la actividad', 'nombre');
+  else if ($('nombre').value.trim().length > MAX_NOMBRE) add('El nombre tiene ' + $('nombre').value.trim().length + ' caracteres: máximo ' + MAX_NOMBRE + '. Use un título corto y deje el detalle para la descripción', 'nombre');
   else if (textoSinSentido_($('nombre').value, 1)) add('El nombre parece escrito al azar: use palabras', 'nombre');
   if ($('descripcion').value.trim().length < 10) add('Describa la actividad', 'descripcion');
+  else if ($('descripcion').value.trim().length > MAX_DESC) add('La descripción tiene ' + $('descripcion').value.trim().length + ' caracteres: máximo ' + MAX_DESC + ' (sobran ' + ($('descripcion').value.trim().length - MAX_DESC) + '). Resúmala', 'descripcion');
   else if (textoSinSentido_($('descripcion').value, 2)) add('La descripción parece escrita al azar: use palabras', 'descripcion');
   if (!v('enfoque')) add('Elija el enfoque', 'enfoque');
   if (!v('tipoAct')) add('Elija el tipo de actividad', 'tipoAct');
@@ -797,6 +811,8 @@ function validar() {
   else if (textoSinSentido_($('direccion').value, 0)) add('La dirección parece escrita al azar: escriba el lugar y una referencia', 'direccion');
   if (!v('fechaAct')) add('Indique la fecha', 'fechaAct'); else if (!fechaRango().ok) add('La fecha debe estar entre hace ' + CONFIG.DIAS_MAX_ATRAS + ' días y dentro de un año', 'fechaAct');
   if (!/^\d{2}:\d{2}$/.test($('hora').value)) add('Indique la hora de inicio', 'hora');
+  if (problemaTardia()) add(problemaTardia(), $('motivoTardia').value === 'Otro' ? 'motivoTardiaOtro' : 'motivoTardia');
+  if (problemaSesion()) add(problemaSesion(), 'fechaAct');
   if (!v('duracion')) add('Indique cuánto dura', 'duracion');
   if (!v('asistentes')) add('Indique cuántas personas se esperan', 'asistentes');
   const pii = [...document.querySelectorAll('.pii')].find(el => tienePii(el.value));
@@ -841,11 +857,44 @@ function progreso() {
   $('piiAviso').classList.toggle('oculto', ![...document.querySelectorAll('.pii')].some(el => tienePii(el.value)));
   avisoLinea();
   const fr = fechaRango();
-  if (fr.pasada && fr.ok) mostrar('avisoFecha', 'La fecha y hora ya pasaron: la actividad quedará marcada como <b>agendada después de realizada</b>. Lo ideal es agendar antes.', 'alerta');
+  if (fr.pasada && fr.ok) mostrar('avisoFecha', '⚠ <b>Esta actividad ya ocurrió.</b> El agendamiento sirve para <b>planear</b>: la próxima vez agéndela antes. ' +
+    'Quedará marcada como <b>agendada después de realizada</b>; indique por qué y, al terminar, repórtela de inmediato.', 'alerta');
   else ocultar('avisoFecha');
+  $('bloqueTardia').classList.toggle('oculto', !(fr.pasada && fr.ok));
+  $('motivoTardiaOtro').classList.toggle('oculto', !(fr.pasada && fr.ok && $('motivoTardia').value === 'Otro'));
+  contadores();
   sincTodas();
 }
 function cambio() { progreso(); guardarBorrador(); }
+/** 02g A1: si la fecha ya pasó, el motivo es obligatorio. Devuelve el pendiente o ''. */
+function problemaTardia() {
+  const fr = fechaRango(); if (!(fr.pasada && fr.ok)) return '';
+  if (!v('motivoTardia')) return 'La actividad ya ocurrió: indique por qué se agenda ahora';
+  if ($('motivoTardia').value === 'Otro') {
+    const t = $('motivoTardiaOtro').value.trim();
+    if (t.length < 5) return 'Escriba por qué se agenda después de realizada';
+    if (textoSinSentido_(t, 1)) return 'El motivo parece escrito al azar: use palabras';
+  }
+  return '';
+}
+/** 02g A9: una sesión nueva no puede repetir la fecha y hora de otra sesión de la misma serie. */
+function problemaSesion() {
+  if (!serieSC || !v('fechaAct') || !v('hora')) return '';
+  const s = sesiones.find(x => x.fecha === $('fechaAct').value && x.hora === $('hora').value);
+  return s ? 'Esa fecha y hora ya está en la sesión ' + s.codigo + ': cambie la fecha o la hora' : '';
+}
+/** 02g A8: contadores visibles; avisa (no corta) cuando el texto pasa el límite o el nombre es muy largo. */
+function contadores() {
+  const n = $('nombre').value.trim().length, d = $('descripcion').value.trim().length;
+  $('contNombre').textContent = n + ' de ' + MAX_NOMBRE; $('contDesc').textContent = d + ' de ' + MAX_DESC;
+  $('contNombre').style.color = n > MAX_NOMBRE ? 'var(--rojo, #C0392B)' : (n > NOMBRE_LARGO ? 'var(--naranja, #E67E22)' : '');
+  $('contDesc').style.color = d > MAX_DESC ? 'var(--rojo, #C0392B)' : (d > MAX_DESC * 0.9 ? 'var(--naranja, #E67E22)' : '');
+  const av = [];
+  if (d > MAX_DESC) av.push('La descripción pasa el máximo por ' + (d - MAX_DESC) + ' caracteres: resúmala (no se corta sola).');
+  if (n > MAX_NOMBRE) av.push('El nombre pasa el máximo por ' + (n - MAX_NOMBRE) + ' caracteres.');
+  else if (n > NOMBRE_LARGO) av.push('El nombre es largo: use un título corto (p. ej. «Entrega de emisoras escolares») y deje el detalle en la descripción.');
+  if (av.length) mostrar('avisoTextos', av.join(' '), 'alerta'); else ocultar('avisoTextos');
+}
 
 /* ══════════════ TARJETAS (igual al formulario de problemáticas B2-3.2) ══════════════ */
 function comoTarjetas(id, opc) {
@@ -871,19 +920,20 @@ function sincTodas() { document.querySelectorAll('.tarjetas').forEach(w => sincT
 
 /* ══════════════ BORRADOR EN EL TELÉFONO ══════════════ */
 const CAMPOS = ['area', 'funcionario', 'motivoTrans', 'motivoTransOtro', 'upz', 'barrio', 'nombre', 'descripcion', 'enfoque', 'tipoAct', 'enmarca', 'artOtra',
-                'principal', 'meta', 'modalidad', 'direccion', 'fechaAct', 'hora', 'duracion', 'asistentes', 'correo'];
+                'principal', 'meta', 'modalidad', 'direccion', 'fechaAct', 'hora', 'duracion', 'asistentes', 'correo', 'motivoTardia', 'motivoTardiaOtro'];
 let tBorrador = null;
 function guardarBorrador() { if (restaurando) return; clearTimeout(tBorrador); tBorrador = setTimeout(guardarBorradorYa, 400); }
 function guardarBorradorYa() {
   guardar('cv360_ag_borrador', { t: Date.now(), idEnvio, tipoAtencion, caso: casoElegido ? casoElegido.ID_PROBLEMATICA : '', sinTerritorio: $('sinTerritorio').checked,
-    sel: Object.fromEntries(Object.entries(sel).map(([k, x]) => [k, [...x]])), campos: Object.fromEntries(CAMPOS.map(c => [c, $(c).value])) });
+    sel: Object.fromEntries(Object.entries(sel).map(([k, x]) => [k, [...x]])), campos: Object.fromEntries(CAMPOS.map(c => [c, $(c).value])),
+    serieSC, sesiones });
 }
 function aplicarCampos(c) {
   restaurando = true;
   $('area').value = c.area || ''; pintarFuncionarios(); $('funcionario').value = c.funcionario || '';
   $('upz').value = c.upz || ''; pintarBarrios(); $('barrio').value = c.barrio || ''; mostrarDerivBarrio();
   $('enfoque').value = c.enfoque || ''; pintarTipos(); $('tipoAct').value = c.tipoAct || ''; mostrarDefTipo();
-  ['motivoTrans', 'motivoTransOtro', 'nombre', 'descripcion', 'enmarca', 'artOtra', 'principal', 'meta', 'modalidad', 'direccion', 'fechaAct', 'hora', 'duracion', 'asistentes', 'correo']
+  ['motivoTrans', 'motivoTransOtro', 'nombre', 'descripcion', 'enmarca', 'artOtra', 'principal', 'meta', 'modalidad', 'direccion', 'fechaAct', 'hora', 'duracion', 'asistentes', 'correo', 'motivoTardia', 'motivoTardiaOtro']
     .forEach(k => { if (c[k] !== undefined) $(k).value = c[k]; });
   restaurando = false;
 }
@@ -891,8 +941,10 @@ function restaurarBorrador() {
   const b = leer('cv360_ag_borrador');
   if (!b || !b.campos) return;
   idEnvio = b.idEnvio || idEnvio;
+  serieSC = b.serieSC || ''; sesiones = Array.isArray(b.sesiones) ? b.sesiones : [];
   Object.entries(b.sel || {}).forEach(([k, x]) => { if (sel[k]) { sel[k].clear(); x.forEach(y => sel[k].add(y)); } });
   aplicarCampos(b.campos);
+  pintarBannerSesion();   // después de los campos: el aviso muestra el nombre de la actividad
   $('sinTerritorio').checked = !!b.sinTerritorio;
   pintarAcompanantes(); pintarArticulacion(); pintarChipsSec();
   if (b.tipoAtencion) { tipoAtencion = b.tipoAtencion; document.querySelectorAll('#tipoAtencion .opcion').forEach(o => o.classList.toggle('sel', o.dataset.v === b.tipoAtencion)); }
@@ -924,7 +976,10 @@ function payload() {
     enmarca: $('enmarca').value, articulacion: [...sel.art], articulacion_otra: sel.art.has('Otra') ? $('artOtra').value.trim() : '',
     linea_principal: $('principal').value, lineas_secundarias: [...sel.sec], cod_meta: $('meta').value,
     direccion: $('direccion').value.trim(), fecha: $('fechaAct').value, hora: $('hora').value, recibir_correo: $('correo').value !== 'No',
-    modalidad: $('modalidad').value, duracion_min: Number($('duracion').value) || '', asistentes_esperados: $('asistentes').value
+    modalidad: $('modalidad').value, duracion_min: Number($('duracion').value) || '', asistentes_esperados: $('asistentes').value,
+    motivo_agenda_tardia: fechaRango().pasada ? $('motivoTardia').value : '',
+    motivo_agenda_tardia_otro: fechaRango().pasada && $('motivoTardia').value === 'Otro' ? $('motivoTardiaOtro').value.trim() : '',
+    serie_sc: serieSC
   };
 }
 function filasResumen() {
@@ -949,7 +1004,9 @@ function filasResumen() {
     ['Meta PDL', $('meta').value],
     ['Fecha y hora', $('fechaAct').value + ' · ' + $('hora').value + (fechaRango().pasada ? ' (ya pasó)' : '') +
       ($('duracion').value && LISTAS.duraciones ? ' · ' + LISTAS.duraciones[$('duracion').value] : '')],
-    ['Asistentes esperados', $('asistentes').value]
+    ['Asistentes esperados', $('asistentes').value],
+    ['Agendada tarde porque', fechaRango().pasada ? ($('motivoTardia').value === 'Otro' ? 'Otro: ' + $('motivoTardiaOtro').value.trim() : $('motivoTardia').value) : ''],
+    ['Sesión de', serieSC ? serieSC + ' (sesión ' + (sesiones.length + 1) + ')' : '']
   ].filter(f => f[1]);
 }
 function abrirRevision() {
@@ -978,6 +1035,8 @@ async function enviar() {
   guardar('cv360_ag_ultimo', { area: $('area').value, fun: $('funcionario').value });
   borrar('cv360_ag_borrador'); ocultar('bannerBorrador');
   ultimoEnvio = { tipo: tipoAtencion, caso: casoElegido, upz: $('upz').value, barrio: $('barrio').value };
+  ultimoCodigo = r.codigo; if (!r.repetido) sesiones.push({ codigo: r.codigo, fecha: $('fechaAct').value, hora: $('hora').value });
+  if (r.serie && serieSC) serieSC = r.serie;
   mostrarExito(r, resumen);
 }
 /** Copia el código SC- (si el navegador no deja, lo deja seleccionado para copiarlo a mano). */
@@ -1003,9 +1062,28 @@ function mostrarExito(r, resumen) {
     (r.repetido ? '' : '<dt>Calendar</dt><dd>' + (r.evento_creado ? 'Evento creado e invitaciones enviadas' : 'Sin evento (ver aviso)') + '</dd><dt>Correo</dt><dd>' + (r.correo_enviado ? 'Enviado' : 'No') + '</dd>');
   $('exitoAvisos').innerHTML = (r.avisos || []).map(a => '<div class="aviso alerta">' + esc(a) + '</div>').join('');
   $('btnMismoCaso').classList.toggle('oculto', !(ultimoEnvio && ultimoEnvio.tipo === 'CASO' && ultimoEnvio.caso));
+  $('btnReportarYa').classList.toggle('oculto', !r.agendada_despues);
+  $('btnReportarYa').href = '../reporte/?codigo=' + encodeURIComponent(r.codigo);
   window.scrollTo(0, 0);
 }
+/** 02g A9: otra sesión de la misma actividad. Conserva todo; pide fecha, hora y (si cambia) lugar. Cada sesión recibe su propio SC. */
+function otraSesion() {
+  if (!serieSC) serieSC = (sesiones[0] && sesiones[0].codigo) || ultimoCodigo;
+  idEnvio = nuevoId();
+  ['fechaAct', 'hora', 'motivoTardia', 'motivoTardiaOtro'].forEach(k => { $(k).value = ''; });
+  $('exito').classList.add('oculto'); $('f').classList.remove('oculto'); $('barraEnviar').classList.remove('oculto');
+  ocultar('errores'); pintarBannerSesion(); progreso(); guardarBorradorYa();
+  irA('fechaAct');
+}
+function pintarBannerSesion() {
+  if (!serieSC) { ocultar('bannerSesion'); return; }
+  mostrar('bannerSesion', '🔁 <b>Sesión ' + (sesiones.length + 1) + '</b> de «' + esc($('nombre').value.trim()) + '» (primera: ' + esc(serieSC) + '). ' +
+    'Se conservó todo: indique la <b>fecha y hora</b> y, si cambia, el <b>barrio y la dirección</b>. ' +
+    '<button type="button" class="btn gr pq" id="btnSoltarSesion">No es otra sesión</button>', 'info');
+  $('btnSoltarSesion').onclick = () => { serieSC = ''; sesiones = []; pintarBannerSesion(); progreso(); guardarBorrador(); };
+}
 function nuevo(mismoCaso) {
+  serieSC = ''; sesiones = []; ocultar('bannerSesion');
   const prev = ultimoEnvio, area = $('area').value, fun = $('funcionario').value;
   $('f').reset(); idEnvio = nuevoId(); tipoAtencion = ''; casoElegido = null; casos = [];
   Object.values(sel).forEach(s => s.clear());
@@ -1053,6 +1131,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnConfirmar').onclick = enviar;
   $('btnCorregir').onclick = () => ocultar('revision');
   $('btnOtra').onclick = () => nuevo(false);
+  $('btnSesion').onclick = otraSesion;
+  $('motivoTardia').addEventListener('change', cambio); $('motivoTardiaOtro').addEventListener('input', cambio);
   $('btnCopiar').onclick = copiarCodigo;
   $('faltanTxt').onclick = () => { if (validar.campos && validar.campos.length) irA(validar.campos[0]); };
   $('faltanTxt').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('faltanTxt').onclick(); } };
