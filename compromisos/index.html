@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compromisos · CONVIVE 360</title>
+<style>
+/* Identidad visual GESEG (la misma del Reporte RP-HTML-1.7): #0053bb azul · #0d1f3c azul marino · #f5f7fa fondo */
+:root{
+  --azul:#0053bb;--azul-o:#00449a;--azul-l:#e6eefa;--azul-m:#cddcf3;--navy:#0d1f3c;--fondo:#f5f7fa;--blanco:#ffffff;
+  --rojo:#c0392b;--rojo-l:#fbeae8;--verde:#1e8e4e;--verde-l:#e7f5ec;--naranja:#c76a12;--naranja-l:#fdf1e6;--teal:#2e86ab;--teal-l:#e5f2f7;
+  --t1:#0d1f3c;--t2:#33435c;--t3:#5f6f86;--borde:#d6dde8;--radio:16px;
+  --sombra:0 1px 2px rgba(13,31,60,.06),0 6px 18px rgba(13,31,60,.06);
+  --fuente:'Public Sans',Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fuente);background:var(--fondo);color:var(--t1);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 6px 20px rgba(13,31,60,.25)}
+header .in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header .marca{width:42px;height:42px;border-radius:12px;background:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+header h1{font-size:16px;font-weight:700;line-height:1.2}
+header p{font-size:12px;color:#b9c6dc}
+#banners{max-width:760px;margin:0 auto;padding:0 12px}
+main{max-width:760px;margin:0 auto;padding:18px 12px 80px}
+.sec{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);margin-bottom:18px;overflow:hidden}
+.sec>h2{font-size:17px;font-weight:700;color:var(--navy);padding:16px 18px;border-bottom:1px solid #eef2f7;display:flex;gap:12px;align-items:center}
+.sec>h2 span.n{background:var(--azul);color:#fff;border-radius:12px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.sec .cuerpo{padding:18px}
+.campo{margin-bottom:18px}.campo:last-child{margin-bottom:0}
+label.t{display:block;font-weight:700;font-size:14.5px;color:var(--t2);margin-bottom:8px}
+.req::after{content:" *";color:var(--rojo)}
+.ayuda{font-size:13px;color:var(--t3);margin-top:6px}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1)}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235f6f86' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(0,83,187,.14)}
+textarea{min-height:96px;resize:vertical}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.dos>.campo{margin-bottom:0}@media(max-width:560px){.dos{grid-template-columns:1fr}}
+.fila{display:flex;gap:10px;align-items:stretch}.fila>input{flex:1}
+.btn{border:0;border-radius:12px;min-height:50px;padding:12px 20px;font:700 15px var(--fuente);cursor:pointer;background:var(--azul);color:#fff}
+.btn:hover{background:var(--azul-o)}.btn:disabled{opacity:.55;cursor:default}
+.btn.gr{background:#fff;color:var(--azul);border:1.5px solid var(--azul-m)}.btn.pq{min-height:40px;padding:8px 14px;font-size:14px}
+.btn.verde{background:var(--verde)}.btn.rojo{background:var(--rojo)}.btn.gris{background:#5f6f86}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0;border:1px solid}
+.aviso.info{background:var(--azul-l);border-color:var(--azul-m);color:var(--t2)}
+.aviso.ok{background:var(--verde-l);border-color:#bfe3cc;color:#145c33}
+.aviso.alerta{background:var(--naranja-l);border-color:#f3cfa9;color:#7a4108}
+.aviso.error{background:var(--rojo-l);border-color:#f0c3bd;color:#7c241a}
+.aviso div+div{margin-top:4px}
+.oculto{display:none!important}
+.lista{display:flex;flex-direction:column;gap:10px}
+.tarjeta{border:1.5px solid var(--borde);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.tarjeta:hover,.tarjeta:focus-visible{border-color:var(--azul);outline:none}
+.tarjeta.sel{border-color:var(--azul);box-shadow:0 0 0 3px rgba(0,83,187,.14)}
+.cod{font:700 15px Consolas,monospace;color:var(--teal);letter-spacing:.5px}
+.que{font-size:14.5px;color:var(--t1);margin:2px 0 6px}
+.meta{font-size:12.5px;color:var(--t3);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ins{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}
+.ins.PENDIENTE{background:var(--teal)}.ins.VENCIDO{background:var(--rojo)}.ins.CUMPLIDO{background:var(--verde)}.ins.CUMPLIDO_TARDE{background:#4f9a6c}
+.ins.INCUMPLIDO{background:#7a4108}.ins.CANCELADO{background:#5f6f86}.ins.HOY{background:var(--naranja)}
+table.ficha{width:100%;border-collapse:collapse;font-size:14px}
+table.ficha td{padding:5px 0;vertical-align:top;border-bottom:1px solid #eef2f7}
+table.ficha td:first-child{color:var(--t3);width:150px;padding-right:10px}
+.hist{font-size:12.5px;color:var(--t2);background:var(--fondo);border-radius:10px;padding:10px 12px;margin-top:12px}
+.hist li{margin-left:18px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.cont{font-size:12px;color:var(--t3);text-align:right;margin-top:4px}
+.cont.mal{color:var(--rojo)}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:var(--t3)}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="marca">360°</div><div><h1>Seguimiento de compromisos</h1><p>CONVIVE 360° · Alcaldía Local de San Cristóbal · <span id="ver"></span></p></div></div></header>
+<div id="banners"><div id="bannerCola" class="aviso oculto"></div><div id="bannerCarga" class="aviso info">Cargando…</div></div>
+<main>
+  <section class="sec" id="secQuien">
+    <h2><span class="n">1</span>¿Quién es usted?</h2>
+    <div class="cuerpo">
+      <div class="dos">
+        <div class="campo"><label class="t req" for="area">Área</label><select id="area"><option value="">Seleccione…</option></select></div>
+        <div class="campo"><label class="t req" for="funcionario">Funcionario</label><select id="funcionario"><option value="">Elija primero el área…</option></select></div>
+      </div>
+      <p class="ayuda">Verá los compromisos abiertos en los que usted hace el seguimiento, es responsable, es responsable de la zona, es líder del área o apoya el seguimiento administrativo.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="secLista">
+    <h2><span class="n">2</span>Mis compromisos <span id="nLista" class="ayuda" style="margin-left:auto"></span></h2>
+    <div class="cuerpo">
+      <div class="campo"><label class="t" for="buscar">Buscar por código</label>
+        <div class="fila"><input type="search" id="buscar" placeholder="CP-AAAAMMDD-NNN" autocomplete="off" autocapitalize="characters"><button type="button" class="btn gr" id="btnBuscar">Buscar</button></div></div>
+      <div id="avisoLista" class="aviso oculto"></div>
+      <div id="lista" class="lista"></div>
+    </div>
+  </section>
+
+  <section class="sec oculto" id="secDetalle">
+    <h2><span class="n">3</span><span id="detTitulo">Compromiso</span></h2>
+    <div class="cuerpo">
+      <div id="detFicha"></div>
+      <div id="detHist"></div>
+      <div id="detSinPermiso" class="aviso alerta oculto"></div>
+      <div class="acciones" id="detAcciones"></div>
+      <form id="formAccion" class="oculto" novalidate>
+        <div id="formAyuda" class="aviso info"></div>
+        <div class="campo oculto" id="campoFecha"><label class="t req" for="nuevaFecha">Nueva fecha límite</label><input type="date" id="nuevaFecha">
+          <p class="ayuda" id="ayudaFecha"></p></div>
+        <div class="campo"><label class="t req" for="texto" id="lblTexto">Evidencia</label><textarea id="texto" maxlength="500"></textarea>
+          <div class="cont" id="contTexto">0 / 500</div><p class="ayuda" id="ayudaTexto"></p></div>
+        <div id="errores" class="aviso error oculto"></div>
+        <div class="acciones"><button type="submit" class="btn" id="btnEnviar">Guardar</button><button type="button" class="btn gr" id="btnCancelar">Volver</button></div>
+      </form>
+      <div id="resultado" class="aviso oculto"></div>
+    </div>
+  </section>
+</main>
+<footer>Los compromisos los registra el formulario de Reporte. El sistema marca VENCIDO al día siguiente de la fecha límite y envía avisos de lunes a viernes.
+  Los estados CUMPLIDO, CUMPLIDO TARDE, INCUMPLIDO y CANCELADO son finales: si hay que corregirlos, lo hace Coordinación. No escriba teléfonos, correos ni documentos.</footer>
+
+<script>
+/* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
+const CONFIG = {
+  VERSION: 'CP-HTML-1.0',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio del Reporte (Problematicas.gs v3.6 + Compromisos.gs)
+  CACHE_HORAS: 24
+};
+/* ══════════════ UTILIDADES ══════════════ */
+const $ = id => document.getElementById(id);
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const fechaISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const RE_PII = [/(^|\D)3\d{2}[\s.-]?\d{3}[\s.-]?\d{4}(\D|$)/, /[\w.+-]+@[\w-]+\.[\w.]+/, /\b(c\.?\s?c\.?|c[eé]dula|documento)\s*(n[oº°.]*)?\s*:?\s*\d{6,10}\b/i];
+const tienePii = s => RE_PII.some(r => r.test(String(s || '')));
+const leer = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const borrar = k => { try { localStorage.removeItem(k); } catch (e) {} };
+const nuevoId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function mostrar(id, html, tipo) { const el = $(id); el.className = 'aviso ' + (tipo || 'info'); el.innerHTML = html; el.classList.remove('oculto'); }
+function ocultar(id) { $(id).classList.add('oculto'); }
+const nombre = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = iso => iso ? (+iso.slice(8, 10)) + ' ' + MESES[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4) : '—';
+const ESTADO_TXT = { PENDIENTE: 'Pendiente', VENCIDO: 'Vencido', CUMPLIDO: 'Cumplido', CUMPLIDO_TARDE: 'Cumplido tarde', INCUMPLIDO: 'Incumplido', CANCELADO: 'Cancelado' };
+const RELACION_TXT = { SEGUIMIENTO: 'Usted hace el seguimiento', RESPONSABLE: 'Usted es responsable', PAREJA_ZONA: 'Responsable de la zona', LIDER_AREA: 'Líder del área',
+  ADMINISTRATIVO_SEGUIMIENTO: 'Seguimiento administrativo', COORDINACION: 'Coordinación' };
+const ACCION = {
+  CUMPLIDO: { txt: 'Marcar cumplido', cls: 'verde', lbl: 'Evidencia del cumplimiento', campo: 'evidencia',
+    ayuda: 'Cuente qué se hizo y cuándo (mínimo 20 caracteres), o escriba solo el código RP- del reporte de la actividad que lo cumplió. Si ya pasó la fecha límite, el sistema lo registra como «Cumplido tarde».' },
+  INCUMPLIDO: { txt: 'Marcar incumplido', cls: 'rojo', lbl: 'Motivo', campo: 'motivo', ayuda: 'Explique por qué no se cumplió (mínimo 20 caracteres).' },
+  CANCELADO: { txt: 'Cancelar compromiso', cls: 'gris', lbl: 'Motivo', campo: 'motivo', ayuda: 'Explique por qué ya no aplica (mínimo 20 caracteres). Ej.: «la entidad ya lo resolvió por otra vía».' },
+  CAMBIAR_FECHA: { txt: 'Cambiar fecha límite', cls: 'gr', lbl: 'Motivo del cambio', campo: 'motivo', ayuda: 'La fecha límite se puede cambiar máximo 2 veces, con motivo (mínimo 20 caracteres). El indicador sigue midiendo contra la fecha original.' },
+  REABRIR: { txt: 'Reabrir (Coordinación)', cls: 'gr', lbl: 'Motivo', campo: 'motivo', ayuda: 'Solo Coordinación. Explique por qué se corrige el estado final (mínimo 20 caracteres).' }
+};
+let INI = null, FUN = [], LISTA = [], ACTUAL = null, ACCION_SEL = '', idEnvio = nuevoId(), HOY = fechaISO(new Date());
+
+async function api(params) {
+  let d;
+  if (window.SIMULADOR) d = await window.SIMULADOR.get(params);
+  else {
+    if (CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) throw new Error('Servicio no configurado (SCRIPT_URL).');
+    const r = await fetch(CONFIG.SCRIPT_URL + '?' + new URLSearchParams(params).toString(), { method: 'GET' });
+    d = await r.json();
+  }
+  if (!d || d.status !== 'ok') { const e = new Error((d && (d.msg || (d.errores || []).join(' '))) || 'Respuesta inválida del servicio'); e.estado = d && d.status; throw e; }
+  return d;
+}
+async function enviarPost(payload) {
+  if (window.SIMULADOR) return window.SIMULADOR.post(payload);
+  if (CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) throw new Error('Servicio no configurado (SCRIPT_URL).');
+  // text/plain = petición simple (sin preflight CORS), y se lee la respuesta para saber si el cambio quedó guardado
+  const r = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  return r.json();
+}
+
+/* ══════════════ CARGA Y FUNCIONARIO ══════════════ */
+async function cargar() {
+  $('ver').textContent = CONFIG.VERSION;
+  const cache = leer('cv360_cp_ini');
+  const fresco = cache && cache.v === CONFIG.VERSION && (Date.now() - cache.t) < CONFIG.CACHE_HORAS * 3600e3;
+  try {
+    if (fresco) INI = cache.ini;
+    else { INI = await api({ recurso: 'inicio_compromisos' }); guardar('cv360_cp_ini', { t: Date.now(), v: CONFIG.VERSION, ini: INI }); }
+  } catch (e) {
+    if (cache) { INI = cache.ini; mostrar('bannerCarga', 'Sin conexión: se usa la lista de funcionarios guardada en este teléfono.', 'alerta'); }
+    else { mostrar('bannerCarga', 'No se pudo cargar el formulario: ' + esc(e.message) + '. Revise la conexión y recargue la página.', 'error'); return; }
+  }
+  if (!$('bannerCarga').classList.contains('alerta')) ocultar('bannerCarga');
+  FUN = INI.funcionarios || [];
+  const areas = Array.from(new Set(FUN.map(f => f.AREA).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+  $('area').innerHTML = '<option value="">Seleccione…</option>' + areas.map(a => '<option>' + esc(a) + '</option>').join('');
+  const yo = leer('cv360_cp_fun');
+  if (yo && FUN.some(f => f.ID_FUNCIONARIO === yo.id)) { $('area').value = yo.area; pintarFuncionarios(); $('funcionario').value = yo.id; }
+  $('area').onchange = () => { pintarFuncionarios(); cambioFuncionario(); };
+  $('funcionario').onchange = cambioFuncionario;
+  $('btnBuscar').onclick = () => buscar($('buscar').value);
+  $('buscar').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); buscar($('buscar').value); } };
+  $('formAccion').onsubmit = e => { e.preventDefault(); enviar(); };
+  $('btnCancelar').onclick = () => elegirAccion('');
+  $('texto').oninput = () => { contar(); guardarBorrador(); };
+  $('nuevaFecha').onchange = guardarBorrador;
+  const q = new URLSearchParams(location.search).get('codigo');
+  if (yo && $('funcionario').value) await cargarLista();
+  if (q) { $('buscar').value = q; await buscar(q); }
+  procesarCola();
+  window.addEventListener('online', procesarCola);
+  setInterval(procesarCola, 60000);
+}
+function pintarFuncionarios() {
+  const a = norm($('area').value);
+  const fs = FUN.filter(f => norm(f.AREA) === a).sort((x, y) => nombre(x.NOMBRE_VISIBLE).localeCompare(nombre(y.NOMBRE_VISIBLE), 'es'));
+  $('funcionario').innerHTML = '<option value="">' + (a ? 'Seleccione…' : 'Elija primero el área…') + '</option>' +
+    fs.map(f => '<option value="' + esc(f.ID_FUNCIONARIO) + '">' + esc(nombre(f.NOMBRE_VISIBLE)) + ' (' + esc(f.ID_FUNCIONARIO) + ')</option>').join('');
+}
+const yoId = () => $('funcionario').value;
+async function cambioFuncionario() {
+  if (yoId()) guardar('cv360_cp_fun', { id: yoId(), area: $('area').value });
+  ACTUAL = null; ocultar('secDetalle');
+  await cargarLista();
+}
+
+/* ══════════════ LISTA ══════════════ */
+async function cargarLista() {
+  LISTA = []; $('lista').innerHTML = ''; $('nLista').textContent = '';
+  if (!yoId()) { mostrar('avisoLista', 'Elija su área y su nombre para ver sus compromisos.', 'info'); return; }
+  mostrar('avisoLista', 'Buscando sus compromisos…', 'info');
+  try {
+    const d = await api({ recurso: 'compromisos', id_funcionario: yoId() });
+    HOY = d.hoy || HOY; LISTA = d.compromisos || [];
+    guardar('cv360_cp_lista', { id: yoId(), t: Date.now(), lista: LISTA, hoy: HOY });
+    ocultar('avisoLista');
+  } catch (e) {
+    const g = leer('cv360_cp_lista');
+    if (g && g.id === yoId()) { LISTA = g.lista; HOY = g.hoy; mostrar('avisoLista', 'Sin conexión: se muestra la lista guardada en este teléfono (puede estar desactualizada).', 'alerta'); }
+    else { mostrar('avisoLista', 'No se pudo consultar: ' + esc(e.message), 'error'); return; }
+  }
+  pintarLista();
+}
+function diasTxt(c) {
+  if (c.dias === '' || c.dias === undefined) return '';
+  if (c.dias > 1) return 'vence en ' + c.dias + ' días';
+  if (c.dias === 1) return 'vence mañana';
+  if (c.dias === 0) return 'vence hoy';
+  return 'vencido hace ' + (-c.dias) + (c.dias === -1 ? ' día' : ' días');
+}
+function insignia(c) { const hoy = c.estado === 'PENDIENTE' && c.dias === 0; return '<span class="ins ' + (hoy ? 'HOY' : esc(c.estado)) + '">' + esc(hoy ? 'Vence hoy' : (ESTADO_TXT[c.estado] || c.estado)) + '</span>'; }
+function pintarLista() {
+  $('nLista').textContent = LISTA.length ? LISTA.length + ' abierto(s)' : '';
+  if (!LISTA.length) { mostrar('avisoLista', 'No tiene compromisos abiertos. Si busca uno en particular, escriba su código CP-.', 'ok'); return; }
+  $('lista').innerHTML = LISTA.map((c, i) => '<button type="button" class="tarjeta' + (ACTUAL && ACTUAL.codigo === c.codigo ? ' sel' : '') + '" data-i="' + i + '">' +
+    '<div class="cod">' + esc(c.codigo) + ' ' + insignia(c) + '</div><div class="que">' + esc(c.que) + '</div>' +
+    '<div class="meta"><span>📅 ' + esc(fechaCorta(c.fecha_limite)) + ' · ' + esc(diasTxt(c)) + '</span>' + (c.zona ? '<span>📍 ' + esc(c.zona) + '</span>' : '') +
+    '<span>' + esc(RELACION_TXT[c.relacion] || '') + '</span></div></button>').join('');
+  $('lista').querySelectorAll('.tarjeta').forEach(b => { b.onclick = () => abrir(LISTA[+b.dataset.i].codigo); });
+}
+async function buscar(cod) {
+  cod = String(cod || '').trim().toUpperCase();
+  if (!/^CP-\d{8}-\d{3}$/.test(cod)) { mostrar('avisoLista', 'El código tiene la forma CP-AAAAMMDD-NNN.', 'error'); return; }
+  await abrir(cod);
+}
+
+/* ══════════════ DETALLE Y ACCIONES ══════════════ */
+async function abrir(cod) {
+  $('secDetalle').classList.remove('oculto'); ocultar('resultado'); ocultar('detSinPermiso'); elegirAccion('');
+  $('detTitulo').textContent = cod; $('detFicha').innerHTML = '<p class="ayuda">Consultando…</p>'; $('detHist').innerHTML = ''; $('detAcciones').innerHTML = '';
+  try {
+    const p = { recurso: 'compromisos', codigo: cod }; if (yoId()) p.id_funcionario = yoId();
+    const d = await api(p);
+    HOY = d.hoy || HOY; ACTUAL = d.compromiso;
+  } catch (e) {
+    const c = LISTA.find(x => x.codigo === cod);
+    if (c && !e.estado) { ACTUAL = c; mostrar('resultado', 'Sin conexión: se muestran los datos guardados en este teléfono.', 'alerta'); }
+    else { ACTUAL = null; $('detFicha').innerHTML = ''; mostrar('resultado', esc(e.message), e.estado === 'not_found' ? 'alerta' : 'error'); return; }
+  }
+  pintarDetalle();
+  pintarLista();
+  $('secDetalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function pintarDetalle() {
+  const c = ACTUAL, f = (k, v) => v ? '<tr><td>' + k + '</td><td>' + v + '</td></tr>' : '';
+  const resp = c.responsable_tipo === 'COMUNIDAD' ? 'Comunidad: ' + c.responsable_detalle : c.responsable_id === 'Otra' ? c.responsable_detalle : c.responsable_id;
+  $('detFicha').innerHTML = '<div class="que" style="font-size:16px">' + esc(c.que) + '</div><table class="ficha">' +
+    f('Estado', insignia(c) + (c.dias !== '' && ['PENDIENTE', 'VENCIDO'].indexOf(c.estado) >= 0 ? ' <span class="ayuda">' + esc(diasTxt(c)) + '</span>' : '')) +
+    f('Fecha límite', esc(fechaCorta(c.fecha_limite)) + (c.fecha_limite_original && c.fecha_limite_original !== c.fecha_limite ? ' <span class="ayuda">(original: ' + esc(fechaCorta(c.fecha_limite_original)) + ')</span>' : '')) +
+    f('Cambios de fecha', c.cambios_fecha ? esc(c.cambios_fecha + ' de 2') : '') + f('Tipo', esc(c.tipo)) + f('Responsable', esc(resp)) +
+    f('Seguimiento', esc(c.seguimiento_id)) + f('Zona', esc(c.zona)) + f('Actividad', esc(c.codigo_actividad) + (c.codigo_reporte ? ' · ' + esc(c.codigo_reporte) : '')) +
+    f('Caso', esc(c.id_problematica)) + f('Evidencia', esc(c.evidencia)) + f('Su relación', esc(RELACION_TXT[c.relacion] || '')) + '</table>';
+  $('detHist').innerHTML = (c.historial && c.historial.length) ? '<div class="hist"><b>Historial</b><ul>' + c.historial.map(h => '<li>' + esc(h) + '</li>').join('') + '</ul></div>' : '';
+  const acc = c.acciones || [];
+  $('detAcciones').innerHTML = acc.map(a => '<button type="button" class="btn pq ' + ACCION[a].cls + '" data-a="' + a + '">' + esc(ACCION[a].txt) + '</button>').join('');
+  $('detAcciones').querySelectorAll('button').forEach(b => { b.onclick = () => elegirAccion(b.dataset.a); });
+  if (!yoId()) mostrar('detSinPermiso', 'Elija su área y su nombre (arriba) para ver qué puede hacer con este compromiso.', 'info');
+  else if (!c.relacion) mostrar('detSinPermiso', 'No tiene permiso sobre este compromiso: lo actualizan quien hace el seguimiento, el responsable, los responsables de la zona, el líder del área, los administrativos de seguimiento y Coordinación.', 'alerta');
+  else if (!acc.length) mostrar('detSinPermiso', 'Este compromiso está en un estado final. Si hay que corregirlo, lo hace Coordinación.', 'info');
+  else ocultar('detSinPermiso');
+  const b = leer('cv360_cp_borrador');
+  if (b && b.codigo === c.codigo && acc.indexOf(b.accion) >= 0) { elegirAccion(b.accion); $('texto').value = b.texto || ''; $('nuevaFecha').value = b.fecha || ''; contar();
+    mostrar('formAyuda', 'Se recuperó lo que había escrito. ' + esc(ACCION[b.accion].ayuda), 'alerta'); }
+}
+function sumarDias(iso, n) { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return fechaISO(d); }
+function elegirAccion(a) {
+  ACCION_SEL = a; ocultar('errores');
+  $('detAcciones').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.a === a));
+  if (!a) { $('formAccion').classList.add('oculto'); return; }
+  const A = ACCION[a];
+  $('formAccion').classList.remove('oculto');
+  mostrar('formAyuda', esc(A.ayuda), 'info');
+  $('lblTexto').textContent = A.lbl;
+  $('texto').value = ''; $('nuevaFecha').value = ''; contar();
+  $('campoFecha').classList.toggle('oculto', a !== 'CAMBIAR_FECHA');
+  if (a === 'CAMBIAR_FECHA') {
+    const max = (INI && INI.reglas && INI.reglas.dias_max) || 180;
+    $('nuevaFecha').min = sumarDias(HOY, 1); $('nuevaFecha').max = sumarDias(HOY, max);
+    $('ayudaFecha').textContent = 'Desde mañana hasta ' + fechaCorta(sumarDias(HOY, max)) + '. Quedan ' + (ACTUAL.cambios_restantes) + ' cambio(s) posibles.';
+  }
+  $('ayudaTexto').textContent = a === 'CUMPLIDO' ? 'Ejemplo: «Se realizó la poda del parque el 3 de diciembre con el Jardín Botánico» o «RP-20261203-004».' : '';
+  $('btnEnviar').textContent = A.txt; $('btnEnviar').className = 'btn ' + (A.cls === 'gr' ? '' : A.cls);
+  $('texto').focus();
+}
+function contar() { const n = $('texto').value.trim().length, min = (INI && INI.reglas && INI.reglas.min_texto) || 20, rp = /^RP-\d{8}-\d{3}$/i.test($('texto').value.trim());
+  $('contTexto').textContent = n + ' / 500' + (rp ? ' · código de reporte' : n < min ? ' · mínimo ' + min : ''); $('contTexto').classList.toggle('mal', !rp && n > 0 && n < min); }
+function guardarBorrador() { if (ACTUAL && ACCION_SEL) guardar('cv360_cp_borrador', { codigo: ACTUAL.codigo, accion: ACCION_SEL, texto: $('texto').value, fecha: $('nuevaFecha').value }); }
+function validar() {
+  const t = $('texto').value.trim().replace(/\s+/g, ' '), min = (INI && INI.reglas && INI.reglas.min_texto) || 20, e = [];
+  const rp = ACCION_SEL === 'CUMPLIDO' && /^RP-\d{8}-\d{3}$/i.test(t);
+  if (!rp && t.length < min) e.push(ACCION_SEL === 'CUMPLIDO' ? 'Escriba la evidencia (mínimo ' + min + ' caracteres) o el código RP- del reporte.' : 'Escriba el motivo (mínimo ' + min + ' caracteres).');
+  if (tienePii(t)) e.push('Quite teléfonos, correos o documentos del texto.');
+  if (ACCION_SEL === 'CAMBIAR_FECHA') {
+    const f = $('nuevaFecha').value;
+    if (!f) e.push('Indique la nueva fecha límite.');
+    else if (f < $('nuevaFecha').min || f > $('nuevaFecha').max) e.push('La nueva fecha límite debe estar entre mañana y ' + fechaCorta($('nuevaFecha').max) + '.');
+    else if (f === ACTUAL.fecha_limite) e.push('La nueva fecha límite es igual a la actual.');
+  }
+  return e;
+}
+async function enviar() {
+  const e = validar();
+  if (e.length) { mostrar('errores', e.map(esc).join('<br>'), 'error'); return; }
+  ocultar('errores');
+  const t = $('texto').value.trim().replace(/\s+/g, ' ');
+  const p = { accion: 'compromiso', version: CONFIG.VERSION, codigo: ACTUAL.codigo, id_funcionario: yoId(), accion_cp: ACCION_SEL, id_envio: idEnvio };
+  if (ACCION_SEL === 'CUMPLIDO') p.evidencia = t; else p.motivo = t;
+  if (ACCION_SEL === 'CAMBIAR_FECHA') p.nueva_fecha = $('nuevaFecha').value;
+  const etq = ACTUAL.codigo + ' · ' + ACCION[ACCION_SEL].txt.toLowerCase();
+  $('btnEnviar').disabled = true; $('btnEnviar').textContent = 'Guardando…';
+  let d;
+  try { d = await enviarPost(p); }
+  catch (err) {   // sin señal → a la cola; sale solo cuando vuelva la conexión (no se duplica: id_envio)
+    $('btnEnviar').disabled = false;
+    if (encolar(p, etq)) { terminar(); mostrar('resultado', '📶 No hay conexión. El cambio quedó guardado en este teléfono y <b>se enviará solo</b> cuando vuelva la señal. No borre los datos del navegador.', 'alerta'); pintarCola(); }
+    else mostrar('errores', 'No hubo conexión y no se pudo guardar en el teléfono. Intente de nuevo cuando tenga señal (no se duplica).', 'error');
+    $('btnEnviar').textContent = ACCION[ACCION_SEL] ? ACCION[ACCION_SEL].txt : 'Guardar';
+    return;
+  }
+  $('btnEnviar').disabled = false;
+  if (!d || d.status !== 'ok') { $('btnEnviar').textContent = ACCION[ACCION_SEL].txt; mostrar('errores', ((d && d.errores) || [d && d.msg || 'Respuesta inválida del servicio']).map(esc).join('<br>'), 'error'); return; }
+  const cod = ACTUAL.codigo;
+  terminar();
+  mostrar('resultado', '✔ ' + (d.repetido ? esc(d.msg) : 'Guardado. ' + esc(cod) + ' quedó en estado <b>' + esc(ESTADO_TXT[d.estado] || d.estado) + '</b>' +
+    (p.nueva_fecha ? ', con fecha límite ' + esc(fechaCorta(d.fecha_limite)) : '') + '.'), 'ok');
+  await cargarLista();
+  try { const r = await api({ recurso: 'compromisos', codigo: cod, id_funcionario: yoId() }); ACTUAL = r.compromiso; pintarDetalle(); } catch (x) {}
+}
+function terminar() { borrar('cv360_cp_borrador'); idEnvio = nuevoId(); elegirAccion(''); }
+
+/* ══════════════ COLA SIN SEÑAL (mismo patrón del Reporte) ══════════════ */
+const COLA = { k: 'cv360_cp_cola', ke: 'cv360_cp_cola_errores', ko: 'cv360_cp_cola_enviados', cosa: 'cambio' };
+function encolar(p, etiqueta) { const c = leer(COLA.k) || []; if (!c.some(x => x.p.id_envio === p.id_envio)) c.push({ p: p, etiqueta: etiqueta, t: Date.now() }); return guardar(COLA.k, c); }
+let enviandoCola = false;
+async function procesarCola() {
+  pintarCola();
+  const cola = leer(COLA.k) || [];
+  if (!cola.length || enviandoCola || (!window.SIMULADOR && CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0)) return;
+  enviandoCola = true;
+  const quedan = [], errores = leer(COLA.ke) || [], enviados = leer(COLA.ko) || [];
+  for (const it of cola) {
+    try {
+      const d = await enviarPost(it.p);
+      if (d && d.status === 'ok') { enviados.push({ etiqueta: it.etiqueta, estado: d.estado, t: Date.now() }); continue; }
+      errores.push({ etiqueta: it.etiqueta, msg: ((d && d.errores) || [d && d.msg || 'respuesta inválida']).join(' · ') });
+    } catch (e) { quedan.push(it); }
+  }
+  const ahora = leer(COLA.k) || [];
+  guardar(COLA.k, quedan.concat(ahora.filter(x => !cola.some(y => y.p.id_envio === x.p.id_envio))));
+  guardar(COLA.ke, errores.slice(-20)); guardar(COLA.ko, enviados.slice(-20));
+  enviandoCola = false; pintarCola();
+  if (cola.length > quedan.length && yoId()) cargarLista();
+}
+function pintarCola() {
+  const n = (leer(COLA.k) || []).length, er = leer(COLA.ke) || [], en = leer(COLA.ko) || [];
+  if (!n && !er.length && !en.length) { ocultar('bannerCola'); return; }
+  let h = '';
+  if (n) h += '<div>📶 <b>' + n + '</b> ' + COLA.cosa + '(s) guardado(s) en este teléfono: se enviarán solos cuando haya señal. No borre los datos del navegador.</div>';
+  if (en.length) h += '<div>✔ Enviado(s) desde el teléfono: ' + en.map(x => esc(x.etiqueta) + ' → <b>' + esc(ESTADO_TXT[x.estado] || x.estado) + '</b>').join(', ') + '</div>';
+  if (er.length) h += '<div>⚠ El servicio <b>no aceptó</b>: ' + er.map(x => esc(x.etiqueta) + ' — ' + esc(x.msg)).join(' · ') + '. Hay que hacerlo de nuevo.</div>';
+  if (en.length || er.length) h += '<button type="button" class="btn gr pq" id="btnColaOk" style="margin-top:6px">Entendido</button>';
+  mostrar('bannerCola', h, er.length ? 'error' : (n ? 'alerta' : 'ok'));
+  const b = $('btnColaOk'); if (b) b.onclick = () => { borrar(COLA.ke); borrar(COLA.ko); pintarCola(); };
+}
+
+cargar();
+</script>
+</body>
+</html>
