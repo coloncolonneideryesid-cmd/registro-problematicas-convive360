@@ -182,7 +182,7 @@ input[type=time]:focus,input[type=number]:focus{outline:none;border-color:var(--
   </nav>
   <div id="progreso"><div></div></div>
 </header>
-<div id="banners"><div id="bannerBorrador" class="aviso info oculto"></div></div>
+<div id="banners"><div id="bannerBorrador" class="aviso info oculto"></div><div id="bannerCola" class="aviso alerta oculto"></div></div>
 
 <main>
   <div id="cargando">Cargando catálogos…<br><small>La primera vez del día puede tardar hasta un minuto; después abre de inmediato.</small></div>
@@ -359,7 +359,7 @@ input[type=time]:focus,input[type=number]:focus{outline:none;border-color:var(--
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'RP-HTML-1.5',
+  VERSION: 'RP-HTML-1.6',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio de problemáticas y agendamiento (Problematicas.gs v3.4 + Reporte.gs)
   PROBLEMATICAS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/',   // «Registrar una problemática observada»
   REVISION_ANTES_DE_ENVIAR: true, CACHE_HORAS: 24, FOTO_LADO_MAX: 1024, FOTO_CALIDAD: 0.6, FOTOS_MAX: 10
@@ -1040,7 +1040,19 @@ async function enviar() {
   const resumen = filasResumen();
   let r;
   try { r = await enviarPost(payload()); }
-  catch (err) { btn.textContent = 'Enviar reporte'; progreso(); mostrar('errores', 'No hubo conexión con el servicio. El reporte sigue guardado en este teléfono: intente de nuevo cuando tenga señal (no se duplica).', 'error'); return; }
+  catch (err) {   // Ronda 2: sin señal → a la cola; sale solo cuando vuelva la conexión
+    btn.textContent = 'Enviar reporte';
+    const p = payload(), etq = (ACT ? ACT.codigo : 'Reporte') + ' · ' + $('fechaReal').value;
+    let ok = encolar(p, etq);
+    if (!ok) { borrar('cv360_rp_borrador'); ok = encolar(p, etq); if (!ok) guardarBorrador(); }   // las fotos ocupan espacio: se libera el borrador (y se repone si aun así no cabe)
+    if (ok) {
+      guardar('cv360_rp_ultimo', { area: $('area').value, fun: $('funcionario').value });
+      clearTimeout(tB); borrar('cv360_rp_borrador'); ocultar('bannerBorrador');
+      ultimo = { probObs: [...sel.prob].filter(c => c !== NINGUNA_PROB) };
+      mostrarEnCola(resumen); return;
+    }
+    progreso(); mostrar('errores', 'No hubo conexión y no hay espacio en el teléfono para dejarlo en cola (las fotos ocupan mucho). El reporte sigue en el formulario: intente de nuevo cuando tenga señal (no se duplica).', 'error'); return;
+  }
   btn.textContent = 'Enviar reporte';
   if (!r || r.status !== 'ok') { progreso(); mostrar('errores', 'El servicio <b>no guardó</b> el reporte: ' + esc(((r && r.errores) || [r && r.msg || 'respuesta inválida']).join(' · ')), 'error'); $('errores').scrollIntoView({ block: 'center' }); return; }
   guardar('cv360_rp_ultimo', { area: $('area').value, fun: $('funcionario').value });
@@ -1049,6 +1061,7 @@ async function enviar() {
   mostrarExito(r, resumen);
 }
 function mostrarExito(r, resumen) {
+  modoCola(false);
   $('f').classList.add('oculto'); $('barraEnviar').classList.add('oculto'); $('exito').classList.remove('oculto'); $('copiado').textContent = '';
   $('exitoTitulo').textContent = r.repetido ? '✔ Este reporte ya estaba guardado' : '✔ Reporte guardado';
   $('exitoCodigo').textContent = r.codigo;
@@ -1061,6 +1074,53 @@ function mostrarExito(r, resumen) {
   $('btnRegistrarProb').classList.toggle('oculto', !(ultimo && ultimo.probObs.length));
   $('btnRegistrarProb').href = CONFIG.PROBLEMATICAS_URL;
   window.scrollTo(0, 0);
+}
+/* ══════════════ COLA SIN SEÑAL (Ronda 2 · mismo patrón de Problemáticas) ══════════════ */
+const COLA = { k: 'cv360_rp_cola', ke: 'cv360_rp_cola_errores', ko: 'cv360_rp_cola_enviados', cosa: 'reporte', ms: 60000 };
+function encolar(p, etiqueta) { const c = leer(COLA.k) || []; if (!c.some(x => x.p.id_envio === p.id_envio)) c.push({ p: p, etiqueta: etiqueta, t: Date.now() }); return guardar(COLA.k, c); }
+const prepararReintento = p => p;
+let enviandoCola = false;
+async function procesarCola() {
+  pintarCola();
+  const cola = leer(COLA.k) || [];
+  if (!cola.length || enviandoCola || CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) return;
+  enviandoCola = true;
+  const quedan = [], errores = leer(COLA.ke) || [], enviados = leer(COLA.ko) || [];
+  for (const it of cola) {
+    try {
+      const d = await enviarPost(prepararReintento(it.p));
+      if (d && d.status === 'ok') { enviados.push({ etiqueta: it.etiqueta, codigo: d.codigo, t: Date.now() }); continue; }   // enviado (o ya estaba)
+      errores.push({ etiqueta: it.etiqueta, msg: ((d && d.errores) || [d && d.msg || 'respuesta inválida']).join(' · ') });   // rechazado: se avisa
+    } catch (e) { quedan.push(it); }                                                           // sigue sin señal
+  }
+  const ahora = leer(COLA.k) || [];   // lo que entró a la cola mientras se enviaba
+  guardar(COLA.k, quedan.concat(ahora.filter(x => !cola.some(y => y.p.id_envio === x.p.id_envio))));
+  guardar(COLA.ke, errores.slice(-20)); guardar(COLA.ko, enviados.slice(-20));
+  enviandoCola = false; pintarCola();
+}
+function pintarCola() {
+  const n = (leer(COLA.k) || []).length, er = leer(COLA.ke) || [], en = leer(COLA.ko) || [];
+  if (!n && !er.length && !en.length) { ocultar('bannerCola'); return; }
+  let h = '';
+  if (n) h += '<div>📶 <b>' + n + '</b> ' + COLA.cosa + '(s) guardado(s) en este teléfono: se enviarán solos cuando haya señal. No borre los datos del navegador.</div>';
+  if (en.length) h += '<div>✔ Enviado(s) desde el teléfono: ' + en.map(x => '<b>' + esc(x.codigo) + '</b> (' + esc(x.etiqueta) + ')').join(', ') + '</div>';
+  if (er.length) h += '<div>⚠ El servicio <b>no aceptó</b>: ' + er.map(x => esc(x.etiqueta) + ' — ' + esc(x.msg)).join(' · ') + '. Hay que registrarlo de nuevo.</div>';
+  if (en.length || er.length) h += '<button type="button" class="btn gr pq" id="btnColaOk" style="margin-top:6px">Entendido</button>';
+  mostrar('bannerCola', h, er.length ? 'error' : (n ? 'alerta' : 'ok'));
+  const b = $('btnColaOk'); if (b) b.onclick = () => { borrar(COLA.ke); borrar(COLA.ko); pintarCola(); };
+}
+/** Pantalla final cuando el envío quedó en la cola (todavía no hay código). */
+function modoCola(on) {
+  [$('exitoCodigo'), $('btnCopiar').parentElement].concat(on !== undefined && $('exitoCodigo').parentElement.querySelector('.ayuda[data-codigo]') ? [$('exitoCodigo').parentElement.querySelector('.ayuda[data-codigo]')] : [])
+    .forEach(el => el.classList.toggle('oculto', !!on));
+}
+function mostrarEnCola(resumen) {
+  mostrarExito({ codigo: '', avisos: [] }, resumen);
+  modoCola(true);
+  $('exitoTitulo').textContent = '📶 Guardado en el teléfono';
+  $('exitoMsg').innerHTML = '<div class="aviso alerta">No hay conexión. El reporte (con sus fotos) quedó guardado en este teléfono y <b>se enviará solo</b> cuando vuelva la señal ' +
+    '(con esta página abierta o la próxima vez que la abra). El código RP aparecerá entonces en el aviso de arriba.</div>';
+  pintarCola();
 }
 async function copiarCodigo() {
   const c = $('exitoCodigo').textContent.trim();
@@ -1118,7 +1178,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('#pasos button').forEach(b => b.addEventListener('click', () => $(b.dataset.s).scrollIntoView({ behavior: 'smooth', block: 'start' })));
   window.addEventListener('scroll', () => { let a = 's1'; ['s1', 's2', 's3', 's4', 's5'].forEach(id => { if ($(id).getBoundingClientRect().top < 190) a = id; });
     document.querySelectorAll('#pasos button').forEach(b => b.classList.toggle('actual', b.dataset.s === a)); }, { passive: true });
-  cargar();
+  window.addEventListener('online', procesarCola);
+  setInterval(procesarCola, COLA.ms);
+  cargar().finally(procesarCola);
 });
 </script>
 </body>
