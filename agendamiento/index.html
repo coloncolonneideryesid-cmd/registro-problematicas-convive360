@@ -177,7 +177,7 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
   </nav>
   <div id="progreso"><div></div></div>
 </header>
-<div id="banners"><div id="bannerBorrador" class="aviso info oculto"></div><div id="bannerSesion" class="aviso info oculto"></div></div>
+<div id="banners"><div id="bannerBorrador" class="aviso info oculto"></div><div id="bannerSesion" class="aviso info oculto"></div><div id="bannerCola" class="aviso alerta oculto"></div></div>
 
 <main>
   <div id="cargando">Cargando catálogos…<br><small>La primera vez del día puede tardar hasta un minuto; después abre de inmediato.</small></div>
@@ -315,7 +315,7 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
     <div id="exitoMsg"></div>
     <div class="codigo" id="exitoCodigo"></div>
     <div class="copiar"><button type="button" class="btn gr pq" id="btnCopiar">📋 Copiar código</button><span id="copiado" class="ayuda" aria-live="polite"></span></div>
-    <div class="ayuda" style="text-align:center">Guarde este código: al reportar la actividad en Camina Segura, escríbalo al inicio y el reporte se llena solo.</div>
+    <div class="ayuda" data-codigo="1" style="text-align:center">Guarde este código: al reportar la actividad en Camina Segura, escríbalo al inicio y el reporte se llena solo.</div>
     <dl class="resumen" id="exitoResumen"></dl>
     <div id="exitoAvisos"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
@@ -343,7 +343,7 @@ input[type=time]:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4p
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'AG-HTML-1.6',
+  VERSION: 'AG-HTML-1.7',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio del formulario de problemáticas (Problematicas.gs v3.2 + Agendamiento.gs)
   REVISION_ANTES_DE_ENVIAR: true,
   CACHE_HORAS: 24, DIAS_MAX_ATRAS: 30, MAX_SECUNDARIAS: 2
@@ -1025,9 +1025,15 @@ async function enviar() {
   const resumen = filasResumen();
   let r;
   try { r = await enviarPost(payload()); }
-  catch (err) {
-    btn.textContent = 'Agendar actividad'; progreso();
-    mostrar('errores', 'No hubo conexión con el servicio. El agendamiento sigue guardado en este teléfono: intente de nuevo cuando tenga señal (no se duplica).', 'error');
+  catch (err) {   // Ronda 2: sin señal → a la cola; sale solo cuando vuelva la conexión
+    btn.textContent = 'Agendar actividad';
+    if (encolar(payload(), $('nombre').value.trim().slice(0, 60) + ' · ' + $('fechaAct').value)) {
+      guardar('cv360_ag_ultimo', { area: $('area').value, fun: $('funcionario').value });
+      clearTimeout(tBorrador); borrar('cv360_ag_borrador'); ocultar('bannerBorrador'); serieSC = ''; sesiones = []; ocultar('bannerSesion');
+      mostrarEnCola(resumen); return;
+    }
+    progreso();
+    mostrar('errores', 'No hubo conexión y no hay espacio en el teléfono para dejarlo en cola. El agendamiento sigue en el formulario: intente de nuevo cuando tenga señal (no se duplica).', 'error');
     return;
   }
   btn.textContent = 'Agendar actividad';
@@ -1038,6 +1044,59 @@ async function enviar() {
   ultimoCodigo = r.codigo; if (!r.repetido) sesiones.push({ codigo: r.codigo, fecha: $('fechaAct').value, hora: $('hora').value });
   if (r.serie && serieSC) serieSC = r.serie;
   mostrarExito(r, resumen);
+}
+/* ══════════════ COLA SIN SEÑAL (Ronda 2 · mismo patrón de Problemáticas) ══════════════ */
+const COLA = { k: 'cv360_ag_cola', ke: 'cv360_ag_cola_errores', ko: 'cv360_ag_cola_enviados', cosa: 'agendamiento', ms: 60000 };
+function encolar(p, etiqueta) { const c = leer(COLA.k) || []; if (!c.some(x => x.p.id_envio === p.id_envio)) c.push({ p: p, etiqueta: etiqueta, t: Date.now() }); return guardar(COLA.k, c); }
+/** Si la actividad ya pasó mientras esperaba señal y no traía motivo, el motivo es la falla de conexión (AG-1.4 lo exige). */
+function prepararReintento(p) {
+  const ini = new Date(p.fecha + 'T' + (p.hora || '00:00'));
+  return ini < new Date() && !p.motivo_agenda_tardia ? Object.assign({}, p, { motivo_agenda_tardia: 'Falla de conexión o del formulario' }) : p;
+}
+let enviandoCola = false;
+async function procesarCola() {
+  pintarCola();
+  const cola = leer(COLA.k) || [];
+  if (!cola.length || enviandoCola || CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) return;
+  enviandoCola = true;
+  const quedan = [], errores = leer(COLA.ke) || [], enviados = leer(COLA.ko) || [];
+  for (const it of cola) {
+    try {
+      const d = await enviarPost(prepararReintento(it.p));
+      if (d && d.status === 'ok') { enviados.push({ etiqueta: it.etiqueta, codigo: d.codigo, t: Date.now() }); continue; }   // enviado (o ya estaba)
+      errores.push({ etiqueta: it.etiqueta, msg: ((d && d.errores) || [d && d.msg || 'respuesta inválida']).join(' · ') });   // rechazado: se avisa
+    } catch (e) { quedan.push(it); }                                                           // sigue sin señal
+  }
+  const ahora = leer(COLA.k) || [];   // lo que entró a la cola mientras se enviaba
+  guardar(COLA.k, quedan.concat(ahora.filter(x => !cola.some(y => y.p.id_envio === x.p.id_envio))));
+  guardar(COLA.ke, errores.slice(-20)); guardar(COLA.ko, enviados.slice(-20));
+  enviandoCola = false; pintarCola();
+}
+function pintarCola() {
+  const n = (leer(COLA.k) || []).length, er = leer(COLA.ke) || [], en = leer(COLA.ko) || [];
+  if (!n && !er.length && !en.length) { ocultar('bannerCola'); return; }
+  let h = '';
+  if (n) h += '<div>📶 <b>' + n + '</b> ' + COLA.cosa + '(s) guardado(s) en este teléfono: se enviarán solos cuando haya señal. No borre los datos del navegador.</div>';
+  if (en.length) h += '<div>✔ Enviado(s) desde el teléfono: ' + en.map(x => '<b>' + esc(x.codigo) + '</b> (' + esc(x.etiqueta) + ')').join(', ') + '</div>';
+  if (er.length) h += '<div>⚠ El servicio <b>no aceptó</b>: ' + er.map(x => esc(x.etiqueta) + ' — ' + esc(x.msg)).join(' · ') + '. Hay que registrarlo de nuevo.</div>';
+  if (en.length || er.length) h += '<button type="button" class="btn gr pq" id="btnColaOk" style="margin-top:6px">Entendido</button>';
+  mostrar('bannerCola', h, er.length ? 'error' : (n ? 'alerta' : 'ok'));
+  const b = $('btnColaOk'); if (b) b.onclick = () => { borrar(COLA.ke); borrar(COLA.ko); pintarCola(); };
+}
+/** Pantalla final cuando el envío quedó en la cola (todavía no hay código). */
+function modoCola(on) {
+  [$('exitoCodigo'), $('btnCopiar').parentElement].concat(on !== undefined && $('exitoCodigo').parentElement.querySelector('.ayuda[data-codigo]') ? [$('exitoCodigo').parentElement.querySelector('.ayuda[data-codigo]')] : [])
+    .forEach(el => el.classList.toggle('oculto', !!on));
+}
+function mostrarEnCola(resumen) {
+  mostrarExito({ codigo: '', avisos: [] }, resumen);
+  modoCola(true);
+  $('exitoTitulo').textContent = '📶 Guardado en el teléfono';
+  $('exitoMsg').innerHTML = '<div class="aviso alerta">No hay conexión. El agendamiento quedó guardado en este teléfono y <b>se enviará solo</b> cuando vuelva la señal ' +
+    '(con esta página abierta o la próxima vez que la abra). El código SC aparecerá entonces en el aviso de arriba.</div>';
+  $('exitoResumen').innerHTML = resumen.map(f => '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>').join('');
+  ['btnSesion', 'btnMismoCaso', 'btnReportarYa'].forEach(id => $(id).classList.add('oculto'));
+  pintarCola();
 }
 /** Copia el código SC- (si el navegador no deja, lo deja seleccionado para copiarlo a mano). */
 async function copiarCodigo() {
@@ -1050,7 +1109,7 @@ async function copiarCodigo() {
   }
 }
 function mostrarExito(r, resumen) {
-  $('copiado').textContent = '';
+  $('copiado').textContent = ''; modoCola(false); $('btnSesion').classList.remove('oculto');
   $('f').classList.add('oculto'); $('barraEnviar').classList.add('oculto'); $('exito').classList.remove('oculto');
   $('exitoTitulo').textContent = r.repetido ? '✔ Este agendamiento ya estaba registrado' : '✔ Actividad agendada';
   $('exitoCodigo').textContent = r.codigo;
@@ -1140,7 +1199,9 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btnMismoCaso').onclick = () => nuevo(true);
   document.querySelectorAll('#pasos button').forEach(b => b.addEventListener('click', () => $(b.dataset.s).scrollIntoView({ behavior: 'smooth', block: 'start' })));
   window.addEventListener('scroll', pasoActual, { passive: true });
-  cargar();
+  window.addEventListener('online', procesarCola);
+  setInterval(procesarCola, COLA.ms);
+  cargar().finally(procesarCola);
 });
 </script>
 </body>
