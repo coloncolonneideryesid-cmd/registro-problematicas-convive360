@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificación y cierre de casos · CONVIVE 360</title>
+<style>
+/* Identidad visual GESEG (la misma del Reporte RP-HTML-1.7): #0053bb azul · #0d1f3c azul marino · #f5f7fa fondo */
+:root{
+  --azul:#0053bb;--azul-o:#00449a;--azul-l:#e6eefa;--azul-m:#cddcf3;--navy:#0d1f3c;--fondo:#f5f7fa;--blanco:#ffffff;
+  --rojo:#c0392b;--rojo-l:#fbeae8;--verde:#1e8e4e;--verde-l:#e7f5ec;--naranja:#c76a12;--naranja-l:#fdf1e6;--teal:#2e86ab;--teal-l:#e5f2f7;
+  --t1:#0d1f3c;--t2:#33435c;--t3:#5f6f86;--borde:#d6dde8;--radio:16px;
+  --sombra:0 1px 2px rgba(13,31,60,.06),0 6px 18px rgba(13,31,60,.06);
+  --fuente:'Public Sans',Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fuente);background:var(--fondo);color:var(--t1);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 6px 20px rgba(13,31,60,.25)}
+header .in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header .marca{width:42px;height:42px;border-radius:12px;background:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+header h1{font-size:16px;font-weight:700;line-height:1.2}
+header p{font-size:12px;color:#b9c6dc}
+#banners{max-width:760px;margin:0 auto;padding:0 12px}
+main{max-width:760px;margin:0 auto;padding:18px 12px 80px}
+.sec{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);margin-bottom:18px;overflow:hidden}
+.sec>h2{font-size:17px;font-weight:700;color:var(--navy);padding:16px 18px;border-bottom:1px solid #eef2f7;display:flex;gap:12px;align-items:center}
+.sec>h2 span.n{background:var(--azul);color:#fff;border-radius:12px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.sec .cuerpo{padding:18px}
+.campo{margin-bottom:18px}.campo:last-child{margin-bottom:0}
+label.t{display:block;font-weight:700;font-size:14.5px;color:var(--t2);margin-bottom:8px}
+.req::after{content:" *";color:var(--rojo)}
+.ayuda{font-size:13px;color:var(--t3);margin-top:6px}
+input[type=text],input[type=search],input[type=date],select,textarea{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1)}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235f6f86' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(0,83,187,.14)}
+textarea{min-height:96px;resize:vertical}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.dos>.campo{margin-bottom:0}@media(max-width:560px){.dos{grid-template-columns:1fr}}
+.fila{display:flex;gap:10px;align-items:stretch}.fila>input{flex:1}
+.btn{border:0;border-radius:12px;min-height:50px;padding:12px 20px;font:700 15px var(--fuente);cursor:pointer;background:var(--azul);color:#fff}
+.btn:hover{background:var(--azul-o)}.btn:disabled{opacity:.55;cursor:default}
+.btn.gr{background:#fff;color:var(--azul);border:1.5px solid var(--azul-m)}.btn.pq{min-height:40px;padding:8px 14px;font-size:14px}
+.btn.verde{background:var(--verde)}.btn.rojo{background:var(--rojo)}.btn.gris{background:#5f6f86}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0;border:1px solid}
+.aviso.info{background:var(--azul-l);border-color:var(--azul-m);color:var(--t2)}
+.aviso.ok{background:var(--verde-l);border-color:#bfe3cc;color:#145c33}
+.aviso.alerta{background:var(--naranja-l);border-color:#f3cfa9;color:#7a4108}
+.aviso.error{background:var(--rojo-l);border-color:#f0c3bd;color:#7c241a}
+.aviso div+div{margin-top:4px}
+.oculto{display:none!important}
+.lista{display:flex;flex-direction:column;gap:10px}
+.tarjeta{border:1.5px solid var(--borde);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.tarjeta:hover,.tarjeta:focus-visible{border-color:var(--azul);outline:none}
+.tarjeta.sel{border-color:var(--azul);box-shadow:0 0 0 3px rgba(0,83,187,.14)}
+.cod{font:700 15px Consolas,monospace;color:var(--teal);letter-spacing:.5px}
+.que{font-size:14.5px;color:var(--t1);margin:2px 0 6px}
+.meta{font-size:12.5px;color:var(--t3);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ins{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#fff}
+.ins.PENDIENTE{background:var(--teal)}.ins.VENCIDO{background:var(--rojo)}.ins.CUMPLIDO{background:var(--verde)}.ins.CUMPLIDO_TARDE{background:#4f9a6c}
+.ins.INCUMPLIDO{background:#7a4108}.ins.CANCELADO{background:#5f6f86}.ins.HOY{background:var(--naranja)}
+table.ficha{width:100%;border-collapse:collapse;font-size:14px}
+table.ficha td{padding:5px 0;vertical-align:top;border-bottom:1px solid #eef2f7}
+table.ficha td:first-child{color:var(--t3);width:150px;padding-right:10px}
+.hist{font-size:12.5px;color:var(--t2);background:var(--fondo);border-radius:10px;padding:10px 12px;margin-top:12px}
+.hist li{margin-left:18px}
+.acciones{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.cont{font-size:12px;color:var(--t3);text-align:right;margin-top:4px}
+.cont.mal{color:var(--rojo)}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:var(--t3)}
+.cod .ins{font-family:var(--fuente);letter-spacing:0}
+.ins.POR_VERIFICAR{background:var(--teal)}.ins.LISTO_CERRAR{background:var(--verde)}.ins.VERIFICADO_CON_COMPROMISOS{background:var(--naranja)}
+.ins.ESPERA{background:#5f6f86}.ins.DORMIDO{background:var(--rojo)}.ins.CERRADO{background:#145c33}.ins.EST{background:#33435c}
+h3.grupo{font-size:15px;color:var(--navy);margin:16px 0 8px;display:flex;gap:8px;align-items:center}h3.grupo:first-child{margin-top:0}
+h3.grupo small{font-weight:400;color:var(--t3);font-size:13px}
+details.espera summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:15px;margin:16px 0 8px}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="marca">360°</div><div><h1>Verificación y cierre de casos</h1><p>CONVIVE 360° · Alcaldía Local de San Cristóbal · <span id="ver"></span></p></div></div></header>
+<div id="banners"><div id="bannerCarga" class="aviso info">Cargando…</div></div>
+<main>
+  <section class="sec" id="secQuien">
+    <h2><span class="n">1</span>¿Quién es usted?</h2>
+    <div class="cuerpo">
+      <div class="dos">
+        <div class="campo"><label class="t req" for="area">Área</label><select id="area"><option value="">Seleccione…</option></select></div>
+        <div class="campo"><label class="t req" for="funcionario">Funcionario</label><select id="funcionario"><option value="">Elija primero el área…</option></select></div>
+      </div>
+      <p class="ayuda">Verá los casos de su zona (si es responsable de zona), de su área (si es líder) o todos (Coordinación y seguimiento administrativo).</p>
+    </div>
+  </section>
+
+  <section class="sec" id="secLista">
+    <h2><span class="n">2</span>Mis casos <span id="nLista" class="ayuda" style="margin-left:auto"></span></h2>
+    <div class="cuerpo">
+      <div class="campo"><label class="t" for="buscar">Buscar por código del caso</label>
+        <div class="fila"><input type="search" id="buscar" placeholder="DT-AAAAMMDD-NNN" autocomplete="off" autocapitalize="characters"><button type="button" class="btn gr" id="btnBuscar">Buscar</button></div></div>
+      <div id="avisoLista" class="aviso oculto"></div>
+      <div id="lista"></div>
+    </div>
+  </section>
+
+  <section class="sec oculto" id="secDetalle">
+    <h2><span class="n">3</span><span id="detTitulo">Caso</span></h2>
+    <div class="cuerpo">
+      <div id="detFicha"></div>
+      <div id="detSinPermiso" class="aviso oculto"></div>
+      <div class="acciones" id="detAcciones"></div>
+      <form id="formAccion" class="oculto" novalidate>
+        <div id="formAyuda" class="aviso info"></div>
+        <div id="camposVerificar">
+          <div class="dos">
+            <div class="campo"><label class="t req" for="resultado">¿La problemática volvió a aparecer?</label><select id="resultado"><option value="">Seleccione…</option></select></div>
+            <div class="campo"><label class="t req" for="medio">¿Cómo lo verificó?</label><select id="medio"><option value="">Seleccione…</option></select></div>
+          </div>
+          <div class="campo"><label class="t" for="actividad">Actividad de verificación (opcional)</label><input type="text" id="actividad" placeholder="SC-AAAAMMDD-NNN" autocomplete="off" autocapitalize="characters"></div>
+        </div>
+        <div id="camposCerrar" class="campo"><label class="t req" for="concepto">Concepto de cierre</label><select id="concepto"><option value="">Seleccione…</option></select></div>
+        <div class="campo"><label class="t" for="obs" id="lblObs">Observación (opcional)</label><textarea id="obs" maxlength="300"></textarea>
+          <div class="cont" id="contObs">0 / 300</div><p class="ayuda">Uso interno: no se publica en el expediente. No escriba nombres, teléfonos, correos ni documentos.</p></div>
+        <div id="errores" class="aviso error oculto"></div>
+        <div class="acciones"><button type="submit" class="btn" id="btnEnviar">Guardar</button><button type="button" class="btn gr" id="btnCancelar">Volver</button></div>
+      </form>
+      <div id="resultadoEnvio" class="aviso oculto"></div>
+    </div>
+  </section>
+</main>
+<footer>Un caso MITIGADO se verifica desde el día 30. Si la problemática volvió, pasa a PERSISTENTE. Si no volvió y no tiene compromisos abiertos, otra persona lo cierra:
+  CERRADO es final (si la problemática vuelve, se registra un caso nuevo). Un caso abierto sin ninguna actuación en 45 días aparece como dormido.</footer>
+
+<script>
+/* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
+const CONFIG = {
+  VERSION: 'CC-HTML-1.0',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio (Problematicas.gs v3.8 + Casos_cierre.gs)
+  EXPEDIENTE_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/expediente/',
+  COMPROMISOS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/compromisos/',
+  CACHE_HORAS: 24
+};
+/* ══════════════ UTILIDADES ══════════════ */
+const $ = id => document.getElementById(id);
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const RE_PII = [/(^|\D)3\d{2}[\s.-]?\d{3}[\s.-]?\d{4}(\D|$)/, /[\w.+-]+@[\w-]+\.[\w.]+/, /\b(c\.?\s?c\.?|c[eé]dula|documento)\s*(n[oº°.]*)?\s*:?\s*\d{6,10}\b/i];
+const tienePii = s => RE_PII.some(r => r.test(String(s || '')));
+const leer = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const nuevoId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10));
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function mostrar(id, html, tipo) { const el = $(id); el.className = 'aviso ' + (tipo || 'info'); el.innerHTML = html; el.classList.remove('oculto'); }
+function ocultar(id) { $(id).classList.add('oculto'); }
+const nombre = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = iso => iso ? (+iso.slice(8, 10)) + ' ' + MESES[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4) : '—';
+const FASE_TXT = { POR_VERIFICAR: 'Por verificar', LISTO_CERRAR: 'Listo para cerrar', VERIFICADO_CON_COMPROMISOS: 'Verificado · compromisos abiertos',
+  ESPERA: 'En espera de verificación', CERRADO: 'Cerrado', DORMIDO: 'Dormido' };
+const EST_TXT = { 'POR VALIDAR': 'Por validar', VALIDADO: 'Validado', 'EN INTERVENCION': 'En intervención', PERSISTENTE: 'Persistente', MITIGADO: 'Mitigado', DESCARTADO: 'Descartado', CERRADO: 'Cerrado' };
+const RELACION_TXT = { PAREJA_ZONA: 'Responsable de la zona', LIDER_AREA: 'Líder del área', COORDINACION: 'Coordinación', ADMINISTRATIVO_SEGUIMIENTO: 'Seguimiento administrativo (solo consulta)' };
+const ACCION = {
+  VERIFICAR: { txt: 'Verificar', cls: '', ayuda: 'Indique si la problemática volvió a aparecer y cómo lo comprobó. Si volvió, el caso pasa a PERSISTENTE y vuelve a intervención; si no volvió, queda verificado y otra persona lo puede cerrar.' },
+  CERRAR: { txt: 'Cerrar el caso', cls: 'verde', ayuda: 'El cierre es final: el caso pasa a CERRADO y no recibe más reportes. Si la problemática vuelve, se registra un caso nuevo.' }
+};
+let INI = null, FUN = [], DATOS = null, ACTUAL = null, ACCION_SEL = '', idEnvio = nuevoId();
+
+async function api(params) {
+  let d;
+  if (window.SIMULADOR) d = await window.SIMULADOR.get(params);
+  else {
+    if (CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) throw new Error('Servicio no configurado (SCRIPT_URL).');
+    const r = await fetch(CONFIG.SCRIPT_URL + '?' + new URLSearchParams(params).toString(), { method: 'GET' });
+    d = await r.json();
+  }
+  if (!d || d.status !== 'ok') { const e = new Error((d && (d.msg || (d.errores || []).join(' '))) || 'Respuesta inválida del servicio'); e.estado = d && d.status; throw e; }
+  return d;
+}
+async function enviarPost(payload) {
+  if (window.SIMULADOR) return window.SIMULADOR.post(payload);
+  if (CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) throw new Error('Servicio no configurado (SCRIPT_URL).');
+  const r = await fetch(CONFIG.SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+  return r.json();
+}
+
+/* ══════════════ CARGA Y FUNCIONARIO ══════════════ */
+async function cargar() {
+  $('ver').textContent = CONFIG.VERSION;
+  const cache = leer('cv360_cc_ini');
+  const fresco = cache && cache.v === CONFIG.VERSION && (Date.now() - cache.t) < CONFIG.CACHE_HORAS * 3600e3;
+  try {
+    if (fresco) INI = cache.ini;
+    else { INI = await api({ recurso: 'inicio_casos' }); guardar('cv360_cc_ini', { t: Date.now(), v: CONFIG.VERSION, ini: INI }); }
+  } catch (e) {
+    if (cache) INI = cache.ini;
+    else { mostrar('bannerCarga', 'No se pudo cargar: ' + esc(e.message) + '. Revise la conexión y recargue la página.', 'error'); return; }
+  }
+  ocultar('bannerCarga');
+  FUN = INI.funcionarios || [];
+  const R = INI.reglas || {};
+  $('resultado').innerHTML = '<option value="">Seleccione…</option>' + (R.resultados || []).map(x => '<option value="' + esc(x.k) + '">' + esc(x.v) + '</option>').join('');
+  $('medio').innerHTML = '<option value="">Seleccione…</option>' + (R.medios || []).map(x => '<option value="' + esc(x.k) + '">' + esc(x.v) + '</option>').join('');
+  $('concepto').innerHTML = '<option value="">Seleccione…</option>' + (R.conceptos || []).map(x => '<option>' + esc(x) + '</option>').join('');
+  const areas = Array.from(new Set(FUN.map(f => f.AREA).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+  $('area').innerHTML = '<option value="">Seleccione…</option>' + areas.map(a => '<option>' + esc(a) + '</option>').join('');
+  const yo = leer('cv360_cc_fun') || leer('cv360_cp_fun') || leer('cv360_ex_fun');   // si ya se eligió en compromisos/ o expediente/, se reutiliza
+  if (yo && FUN.some(f => f.ID_FUNCIONARIO === yo.id)) { $('area').value = yo.area; pintarFuncionarios(); $('funcionario').value = yo.id; }
+  $('area').onchange = () => { pintarFuncionarios(); cambioFuncionario(); };
+  $('funcionario').onchange = cambioFuncionario;
+  $('btnBuscar').onclick = () => buscar($('buscar').value);
+  $('buscar').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); buscar($('buscar').value); } };
+  $('formAccion').onsubmit = e => { e.preventDefault(); enviar(); };
+  $('btnCancelar').onclick = () => elegirAccion('');
+  $('obs').oninput = contar;
+  $('concepto').onchange = () => { $('lblObs').textContent = $('concepto').value === 'Otro' ? 'Concepto (obligatorio con «Otro»)' : 'Observación (opcional)'; $('lblObs').classList.toggle('req', $('concepto').value === 'Otro'); };
+  const q = new URLSearchParams(location.search).get('codigo');
+  if ($('funcionario').value) await cargarLista(); else mostrar('avisoLista', 'Elija su área y su nombre para ver sus casos.', 'info');
+  if (q) { $('buscar').value = q; await buscar(q); }
+}
+function pintarFuncionarios() {
+  const a = norm($('area').value);
+  const fs = FUN.filter(f => norm(f.AREA) === a).sort((x, y) => nombre(x.NOMBRE_VISIBLE).localeCompare(nombre(y.NOMBRE_VISIBLE), 'es'));
+  $('funcionario').innerHTML = '<option value="">' + (a ? 'Seleccione…' : 'Elija primero el área…') + '</option>' +
+    fs.map(f => '<option value="' + esc(f.ID_FUNCIONARIO) + '">' + esc(nombre(f.NOMBRE_VISIBLE)) + ' (' + esc(f.ID_FUNCIONARIO) + ')</option>').join('');
+}
+const yoId = () => $('funcionario').value;
+async function cambioFuncionario() {
+  if (yoId()) guardar('cv360_cc_fun', { id: yoId(), area: $('area').value });
+  ACTUAL = null; ocultar('secDetalle');
+  await cargarLista();
+}
+
+/* ══════════════ LISTA ══════════════ */
+const GRUPOS = [['listos', 'Listos para cerrar'], ['por_verificar', 'Por verificar'], ['con_compromisos', 'Verificados con compromisos abiertos'], ['dormidos', 'Casos dormidos']];
+async function cargarLista() {
+  DATOS = null; $('lista').innerHTML = ''; $('nLista').textContent = '';
+  if (!yoId()) { mostrar('avisoLista', 'Elija su área y su nombre para ver sus casos.', 'info'); return; }
+  mostrar('avisoLista', 'Buscando sus casos…', 'info');
+  try { DATOS = await api({ recurso: 'casos', id_funcionario: yoId() }); ocultar('avisoLista'); }
+  catch (e) { mostrar('avisoLista', 'No se pudo consultar: ' + esc(e.message), 'error'); return; }
+  pintarLista();
+}
+function insignia(c) { const f = c.dormido && !c.fase ? 'DORMIDO' : (c.fase || 'EST'); return '<span class="ins ' + esc(f) + '">' + esc(FASE_TXT[f] || EST_TXT[c.estado] || c.estado) + '</span>'; }
+function lineaDias(c) {
+  if (c.dormido) return c.dias_sin_actuacion + ' días sin actuación';
+  if (c.fase === 'ESPERA') return 'se verifica desde el ' + fechaCorta(c.verificable_desde);
+  if (c.fecha_mitigado) return 'mitigado hace ' + c.dias_mitigado + ' días';
+  return c.fase ? 'mitigado (fecha no registrada)' : '';
+}
+function tarjeta(c) {
+  return '<button type="button" class="tarjeta' + (ACTUAL && ACTUAL.codigo === c.codigo ? ' sel' : '') + '" data-c="' + esc(c.codigo) + '"><div class="cod">' + esc(c.codigo) + ' ' + insignia(c) + '</div>' +
+    '<div class="que">' + esc(c.problematica) + '</div><div class="meta"><span>📍 ' + esc(c.barrio || '—') + (c.zona ? ' · ' + esc(c.zona) : '') + '</span><span>' + esc(lineaDias(c)) + '</span>' +
+    (c.compromisos_abiertos ? '<span>' + esc(c.compromisos_abiertos) + ' compromiso(s) abierto(s)</span>' : '') + '</div></button>';
+}
+function pintarLista() {
+  const D = DATOS; let h = '', total = 0;
+  GRUPOS.forEach(([k, t]) => { const g = D[k] || { total: 0, casos: [] }; total += g.total;
+    if (!g.total) return;
+    h += '<h3 class="grupo">' + esc(t) + ' <small>(' + g.total + (g.total > g.casos.length ? ', se muestran ' + g.casos.length : '') + ')</small></h3><div class="lista">' + g.casos.map(tarjeta).join('') + '</div>'; });
+  const e = D.en_espera || { total: 0, casos: [] };
+  if (e.total) h += '<details class="espera"><summary>Mitigados en espera de verificación (' + e.total + ')</summary><div class="lista">' + e.casos.map(tarjeta).join('') + '</div></details>';
+  $('nLista').textContent = total ? total + ' por atender' : '';
+  if (!h) { mostrar('avisoLista', 'No tiene casos por verificar, por cerrar ni dormidos.', 'ok'); }
+  $('lista').innerHTML = h;
+  $('lista').querySelectorAll('.tarjeta').forEach(b => { b.onclick = () => abrir(b.dataset.c); });
+}
+async function buscar(cod) {
+  cod = String(cod || '').trim().toUpperCase();
+  if (!/^DTH?-\d{8}-\d{3}$/.test(cod)) { mostrar('avisoLista', 'El código del caso tiene la forma DT-AAAAMMDD-NNN (o DTH- para los históricos).', 'error'); return; }
+  if (!yoId()) { mostrar('avisoLista', 'Elija primero su área y su nombre.', 'alerta'); return; }
+  await abrir(cod);
+}
+
+/* ══════════════ DETALLE Y ACCIONES ══════════════ */
+async function abrir(cod) {
+  $('secDetalle').classList.remove('oculto'); ocultar('resultadoEnvio'); ocultar('detSinPermiso'); elegirAccion('');
+  $('detTitulo').textContent = cod; $('detFicha').innerHTML = '<p class="ayuda">Consultando…</p>'; $('detAcciones').innerHTML = '';
+  try { const d = await api({ recurso: 'casos', codigo: cod, id_funcionario: yoId() }); ACTUAL = d.caso; }
+  catch (e) { ACTUAL = null; $('detFicha').innerHTML = ''; mostrar('resultadoEnvio', esc(e.message), e.estado === 'not_found' || e.estado === 'sin_permiso' ? 'alerta' : 'error'); return; }
+  pintarDetalle();
+  if (DATOS) pintarLista();
+  $('secDetalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function pintarDetalle() {
+  const c = ACTUAL, f = (k, v) => v ? '<tr><td>' + k + '</td><td>' + v + '</td></tr>' : '', v = c.verificacion, z = c.cierre;
+  $('detFicha').innerHTML = '<div class="que" style="font-size:16px">' + esc(c.problematica) + ' ' + insignia(c) + '</div><table class="ficha">' +
+    f('Estado del caso', esc(EST_TXT[c.estado] || c.estado)) + f('Barrio', esc(c.barrio) + (c.upz ? ' · UPZ ' + esc(c.upz) : '') + (c.zona ? ' · ' + esc(c.zona) : '')) +
+    f('Prioridad', esc(c.prioridad)) + f('Mitigado', c.fecha_mitigado ? esc(fechaCorta(c.fecha_mitigado)) + ' · hace ' + esc(c.dias_mitigado) + ' días' : (c.estado === 'MITIGADO' ? 'fecha no registrada (histórico)' : '')) +
+    f('Se verifica desde', c.fase === 'ESPERA' ? esc(fechaCorta(c.verificable_desde)) : '') +
+    f('Verificación', v ? esc(fechaCorta(v.fecha) + ' · ' + v.resultado + (v.medio ? ' · ' + v.medio : '') + (v.codigo_actividad ? ' · ' + v.codigo_actividad : '') + ' · ' + v.id_funcionario) : '') +
+    f('Cierre', z ? esc(fechaCorta(z.fecha) + ' · ' + z.concepto + ' · ' + z.id_funcionario) : '') +
+    f('Compromisos abiertos', c.compromisos_abiertos ? esc(c.compromisos_abiertos) + ' · <a href="' + esc(CONFIG.COMPROMISOS_URL) + '">ir a compromisos</a>' : '') +
+    f('Última actuación', esc(fechaCorta(c.ultima_actuacion)) + (c.dias_sin_actuacion !== '' ? ' · hace ' + esc(c.dias_sin_actuacion) + ' días' : '') + (c.actividad_futura ? ' · tiene una actividad agendada' : '')) +
+    f('Su relación', esc(RELACION_TXT[c.relacion] || '')) + f('Expediente', '<a href="' + esc(CONFIG.EXPEDIENTE_URL + '?codigo=' + encodeURIComponent(c.codigo)) + '">Ver expediente del caso</a>') + '</table>';
+  const acc = c.acciones || [];
+  $('detAcciones').innerHTML = acc.map(a => '<button type="button" class="btn pq ' + ACCION[a].cls + '" data-a="' + a + '">' + esc(ACCION[a].txt) + '</button>').join('');
+  $('detAcciones').querySelectorAll('button').forEach(b => { b.onclick = () => elegirAccion(b.dataset.a); });
+  let m = '';
+  if (!acc.length) {
+    if (!c.relacion || c.relacion === 'ADMINISTRATIVO_SEGUIMIENTO') m = 'Puede consultar este caso. Lo verifican y cierran los responsables de la zona, el líder del área y Coordinación.';
+    else if (c.fase === 'ESPERA') m = 'Todavía no se puede verificar: la verificación se hace desde el ' + fechaCorta(c.verificable_desde) + ' (30 días después de mitigado).';
+    else if (c.fase === 'VERIFICADO_CON_COMPROMISOS') m = 'Está verificado, pero tiene ' + c.compromisos_abiertos + ' compromiso(s) abierto(s): primero se cumplen, se cancelan o se marcan incumplidos.';
+    else if (c.fase === 'LISTO_CERRAR') m = 'Usted verificó este caso: el cierre lo hace otra persona (otro responsable de la zona, el líder del área o Coordinación).';
+    else if (c.fase === 'CERRADO') m = 'El caso está CERRADO (final). Si la problemática vuelve, se registra un caso nuevo.';
+    else if (c.dormido) m = 'Caso dormido: agende una actividad o registre una actuación para reactivarlo.';
+  }
+  if (m) mostrar('detSinPermiso', esc(m), c.fase === 'CERRADO' ? 'ok' : 'info'); else ocultar('detSinPermiso');
+}
+function elegirAccion(a) {
+  ACCION_SEL = a; ocultar('errores');
+  $('detAcciones').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.a === a));
+  if (!a) { $('formAccion').classList.add('oculto'); return; }
+  $('formAccion').classList.remove('oculto');
+  mostrar('formAyuda', esc(ACCION[a].ayuda), a === 'CERRAR' ? 'alerta' : 'info');
+  $('camposVerificar').classList.toggle('oculto', a !== 'VERIFICAR'); $('camposCerrar').classList.toggle('oculto', a !== 'CERRAR');
+  ['resultado', 'medio', 'actividad', 'concepto', 'obs'].forEach(id => { $(id).value = ''; });
+  $('lblObs').textContent = 'Observación (opcional)'; $('lblObs').classList.remove('req'); contar();
+  $('btnEnviar').textContent = ACCION[a].txt; $('btnEnviar').className = 'btn ' + ACCION[a].cls;
+}
+function contar() { $('contObs').textContent = $('obs').value.trim().length + ' / 300'; }
+function validar() {
+  const e = [], o = $('obs').value.trim(), R = (INI && INI.reglas) || {};
+  if (ACCION_SEL === 'VERIFICAR') {
+    if (!$('resultado').value) e.push('Indique si la problemática volvió a aparecer.');
+    if (!$('medio').value) e.push('Indique cómo lo verificó.');
+    const sc = $('actividad').value.trim().toUpperCase();
+    if (sc && !/^SC-\d{8}-\d{3}$/.test(sc)) e.push('El código de la actividad tiene la forma SC-AAAAMMDD-NNN (o déjelo vacío).');
+  } else {
+    if (!$('concepto').value) e.push('Elija el concepto de cierre.');
+    else if ($('concepto').value === 'Otro' && o.length < (R.min_otro || 15)) e.push('Con «Otro», escriba el concepto (mínimo ' + (R.min_otro || 15) + ' caracteres).');
+  }
+  if (tienePii(o)) e.push('Quite teléfonos, correos o documentos de la observación.');
+  return e;
+}
+async function enviar() {
+  const e = validar();
+  if (e.length) { mostrar('errores', e.map(esc).join('<br>'), 'error'); return; }
+  if (ACCION_SEL === 'CERRAR' && !window.confirm('¿Cerrar el caso ' + ACTUAL.codigo + '? El cierre es final.')) return;
+  if (ACCION_SEL === 'VERIFICAR' && $('resultado').value === 'VOLVIO' && !window.confirm('El caso ' + ACTUAL.codigo + ' pasará a PERSISTENTE. ¿Continuar?')) return;
+  ocultar('errores');
+  const p = { accion: 'caso', version: CONFIG.VERSION, codigo: ACTUAL.codigo, id_funcionario: yoId(), accion_caso: ACCION_SEL, id_envio: idEnvio, observacion: $('obs').value.trim() };
+  if (ACCION_SEL === 'VERIFICAR') Object.assign(p, { resultado: $('resultado').value, medio: $('medio').value, codigo_actividad: $('actividad').value.trim().toUpperCase() });
+  else p.concepto = $('concepto').value;
+  $('btnEnviar').disabled = true; $('btnEnviar').textContent = 'Guardando…';
+  let d;
+  try { d = await enviarPost(p); }
+  catch (err) { $('btnEnviar').disabled = false; $('btnEnviar').textContent = ACCION[ACCION_SEL].txt;
+    mostrar('errores', 'No hubo conexión. Intente de nuevo cuando tenga señal: no se duplica.', 'error'); return; }
+  $('btnEnviar').disabled = false;
+  if (!d || d.status !== 'ok') { $('btnEnviar').textContent = ACCION[ACCION_SEL].txt; mostrar('errores', ((d && d.errores) || [d && d.msg || 'Respuesta inválida del servicio']).map(esc).join('<br>'), 'error'); return; }
+  const cod = ACTUAL.codigo, accion = ACCION_SEL;
+  idEnvio = nuevoId(); elegirAccion('');
+  const txt = d.repetido ? esc(d.msg) : accion === 'CERRAR' ? 'El caso ' + esc(cod) + ' quedó <b>CERRADO</b>.'
+    : d.resultado === 'VOLVIO' ? 'Verificación guardada: el caso ' + esc(cod) + ' pasó a <b>PERSISTENTE</b> y vuelve a intervención.'
+    : 'Verificación guardada: el caso ' + esc(cod) + ' quedó <b>verificado</b>. Otra persona lo puede cerrar.';
+  await cargarLista();
+  try { const r = await api({ recurso: 'casos', codigo: cod, id_funcionario: yoId() }); ACTUAL = r.caso; pintarDetalle(); } catch (x) {}
+  mostrar('resultadoEnvio', '✔ ' + txt, 'ok');
+}
+
+cargar();
+</script>
+</body>
+</html>
