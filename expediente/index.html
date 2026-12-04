@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expediente del caso · CONVIVE 360</title>
+<style>
+/* Identidad visual GESEG (la misma de compromisos/ y del Reporte) */
+:root{
+  --azul:#0053bb;--azul-o:#00449a;--azul-l:#e6eefa;--azul-m:#cddcf3;--navy:#0d1f3c;--fondo:#f5f7fa;--blanco:#ffffff;
+  --rojo:#c0392b;--rojo-l:#fbeae8;--verde:#1e8e4e;--verde-l:#e7f5ec;--naranja:#c76a12;--naranja-l:#fdf1e6;--teal:#2e86ab;--dorado:#b8892b;
+  --t1:#0d1f3c;--t2:#33435c;--t3:#5f6f86;--borde:#d6dde8;--radio:16px;
+  --sombra:0 1px 2px rgba(13,31,60,.06),0 6px 18px rgba(13,31,60,.06);
+  --fuente:'Public Sans',Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fuente);background:var(--fondo);color:var(--t1);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 6px 20px rgba(13,31,60,.25)}
+header .in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header .marca{width:42px;height:42px;border-radius:12px;background:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+header h1{font-size:16px;font-weight:700;line-height:1.2}
+header p{font-size:12px;color:#b9c6dc}
+#banners{max-width:760px;margin:0 auto;padding:0 12px}
+main{max-width:760px;margin:0 auto;padding:18px 12px 80px}
+.sec{background:var(--blanco);border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);margin-bottom:18px;overflow:hidden}
+.sec>h2{font-size:17px;font-weight:700;color:var(--navy);padding:16px 18px;border-bottom:1px solid #eef2f7;display:flex;gap:12px;align-items:center}
+.sec>h2 span.n{background:var(--azul);color:#fff;border-radius:12px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.sec .cuerpo{padding:18px}
+.campo{margin-bottom:18px}.campo:last-child{margin-bottom:0}
+label.t{display:block;font-weight:700;font-size:14.5px;color:var(--t2);margin-bottom:8px}
+.req::after{content:" *";color:var(--rojo)}
+.ayuda{font-size:13px;color:var(--t3);margin-top:6px}
+input[type=search],select{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--borde);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--t1)}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235f6f86' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
+input:focus,select:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(0,83,187,.14)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}.dos>.campo{margin-bottom:0}@media(max-width:560px){.dos{grid-template-columns:1fr}}
+.fila{display:flex;gap:10px;align-items:stretch}.fila>input,.fila>select{flex:1;min-width:0}
+.btn{border:0;border-radius:12px;min-height:50px;padding:12px 18px;font:700 15px var(--fuente);cursor:pointer;background:var(--azul);color:#fff;flex:none}
+.btn.gr{background:#fff;color:var(--azul);border:1.5px solid var(--azul-m)}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0;border:1px solid}
+.aviso.info{background:var(--azul-l);border-color:var(--azul-m);color:var(--t2)}
+.aviso.ok{background:var(--verde-l);border-color:#bfe3cc;color:#145c33}
+.aviso.alerta{background:var(--naranja-l);border-color:#f3cfa9;color:#7a4108}
+.aviso.error{background:var(--rojo-l);border-color:#f0c3bd;color:#7c241a}
+.oculto{display:none!important}
+.lista{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.tarjeta{border:1.5px solid var(--borde);border-radius:14px;padding:12px 14px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.tarjeta:hover,.tarjeta:focus-visible{border-color:var(--azul);outline:none}
+.cod{font:700 15px Consolas,monospace;color:var(--teal);letter-spacing:.5px}
+.meta{font-size:12.5px;color:var(--t3);display:flex;flex-wrap:wrap;gap:4px 12px}
+.ins{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#fff;background:#5f6f86;font-family:var(--fuente);letter-spacing:0}
+.ins.v{background:var(--teal)}.ins.r{background:var(--rojo)}.ins.g{background:var(--verde)}.ins.n{background:var(--naranja)}.ins.d{background:var(--dorado)}
+table.ficha{width:100%;border-collapse:collapse;font-size:14px}
+table.ficha td{padding:5px 0;vertical-align:top;border-bottom:1px solid #eef2f7}
+table.ficha td:first-child{color:var(--t3);width:150px;padding-right:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+@media(max-width:480px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--fondo);border-radius:12px;padding:10px 12px}
+.tile b{display:block;font-size:22px;color:var(--navy);line-height:1.2}
+.tile span{font-size:12px;color:var(--t3)}
+.tile.alerta b{color:var(--rojo)}
+.linea{list-style:none;border-left:3px solid var(--azul-m);margin:8px 0 0 8px;padding-left:16px}
+.linea li{position:relative;padding:0 0 16px}
+.linea li::before{content:"";position:absolute;left:-24px;top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--azul)}
+.linea li.ESTADO::before{border-color:var(--dorado)}.linea li.ACTIVIDAD::before{border-color:var(--teal)}.linea li.REPORTE::before{border-color:var(--verde)}
+.linea li.COMPROMISO::before{border-color:var(--naranja)}.linea li.REGISTRO::before{border-color:var(--navy)}
+.linea .f{font-size:12.5px;color:var(--t3)}
+.linea .q{font-size:14.5px;color:var(--t1)}
+.linea .d{font-size:13px;color:var(--t2)}
+a{color:var(--azul)}
+footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:var(--t3)}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="marca">360°</div><div><h1>Expediente del caso</h1><p>CONVIVE 360° · Alcaldía Local de San Cristóbal · <span id="ver"></span></p></div></div></header>
+<div id="banners"><div id="bannerCarga" class="aviso info">Cargando…</div></div>
+<main>
+  <section class="sec">
+    <h2><span class="n">1</span>¿Quién es usted?</h2>
+    <div class="cuerpo">
+      <div class="dos">
+        <div class="campo"><label class="t req" for="area">Área</label><select id="area"><option value="">Seleccione…</option></select></div>
+        <div class="campo"><label class="t req" for="funcionario">Funcionario</label><select id="funcionario"><option value="">Elija primero el área…</option></select></div>
+      </div>
+      <p class="ayuda">El expediente lo consultan las personas con función administrativa (Agendador, Administrativo de seguimiento, Coordinación) y los líderes de área.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="n">2</span>Buscar un caso</h2>
+    <div class="cuerpo">
+      <div class="campo"><label class="t" for="buscar">Por código</label>
+        <div class="fila"><input type="search" id="buscar" placeholder="DT-AAAAMMDD-NNN" autocomplete="off" autocapitalize="characters"><button type="button" class="btn gr" id="btnBuscar">Ver</button></div></div>
+      <div class="campo"><label class="t" for="barrio">Por barrio</label>
+        <div class="fila"><select id="barrio"><option value="">Elija el barrio…</option></select><button type="button" class="btn gr" id="btnBarrio">Ver casos</button></div></div>
+      <div id="avisoBuscar" class="aviso oculto"></div>
+      <div id="listaBarrio" class="lista"></div>
+    </div>
+  </section>
+
+  <section class="sec oculto" id="secExp">
+    <h2><span class="n">3</span><span id="expTitulo">Caso</span></h2>
+    <div class="cuerpo">
+      <div id="expFicha"></div>
+      <div id="expResumen"></div>
+      <h3 style="font-size:15px;color:var(--navy);margin-top:6px">Línea de tiempo</h3>
+      <ul id="expLinea" class="linea"></ul>
+      <p class="ayuda">Las actividades agendadas antes de noviembre de 2026 con el formulario anterior no están vinculadas al caso y no aparecen aquí.</p>
+    </div>
+  </section>
+</main>
+<footer>Consulta de solo lectura. No muestra nombres, teléfonos, correos, documentos ni direcciones de ciudadanos, ni los textos libres de los registros.</footer>
+
+<script>
+/* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
+const CONFIG = {
+  VERSION: 'EXP-HTML-1.0',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio (Problematicas.gs v3.7 + Expediente.gs)
+  COMPROMISOS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/compromisos/',
+  CACHE_HORAS: 24
+};
+const $ = id => document.getElementById(id);
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+const leer = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function mostrar(id, html, tipo) { const el = $(id); el.className = 'aviso ' + (tipo || 'info'); el.innerHTML = html; el.classList.remove('oculto'); }
+function ocultar(id) { $(id).classList.add('oculto'); }
+const nombre = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = iso => iso ? (+iso.slice(8, 10)) + ' ' + MESES[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4) : 'sin fecha';
+const EST_CASO = { 'POR VALIDAR': ['Por validar', 'd'], 'VALIDADO': ['Validado', 'v'], 'EN INTERVENCION': ['En intervención', 'v'], 'PERSISTENTE': ['Persistente', 'r'],
+  'MITIGADO': ['Mitigado', 'g'], 'DESCARTADO': ['Descartado', ''], 'CERRADO': ['Cerrado', 'g'] };
+const EST_CP = { PENDIENTE: ['Pendiente', 'v'], VENCIDO: ['Vencido', 'r'], CUMPLIDO: ['Cumplido', 'g'], CUMPLIDO_TARDE: ['Cumplido tarde', 'g'], INCUMPLIDO: ['Incumplido', 'n'],
+  CANCELADO: ['Cancelado', ''], 'SIN ESTRUCTURA': ['Sin estructura', ''] };
+const ins = (mapa, e) => { const x = mapa[e] || [e || '—', '']; return '<span class="ins ' + x[1] + '">' + esc(x[0]) + '</span>'; };
+let INI = null, FUN = [];
+
+async function api(params) {
+  let d;
+  if (window.SIMULADOR) d = await window.SIMULADOR.get(params);
+  else {
+    if (CONFIG.SCRIPT_URL.indexOf('PEGAR_AQUI') === 0) throw new Error('Servicio no configurado (SCRIPT_URL).');
+    const r = await fetch(CONFIG.SCRIPT_URL + '?' + new URLSearchParams(params).toString(), { method: 'GET' });
+    d = await r.json();
+  }
+  if (!d || d.status !== 'ok') { const e = new Error((d && (d.msg || (d.errores || []).join(' '))) || 'Respuesta inválida del servicio'); e.estado = d && d.status; throw e; }
+  return d;
+}
+
+/* ══════════════ CARGA Y FUNCIONARIO ══════════════ */
+async function cargar() {
+  $('ver').textContent = CONFIG.VERSION;
+  const cache = leer('cv360_ex_ini');
+  const fresco = cache && cache.v === CONFIG.VERSION && (Date.now() - cache.t) < CONFIG.CACHE_HORAS * 3600e3;
+  try {
+    if (fresco) INI = cache.ini;
+    else { INI = await api({ recurso: 'inicio_expediente' }); guardar('cv360_ex_ini', { t: Date.now(), v: CONFIG.VERSION, ini: INI }); }
+  } catch (e) {
+    if (cache) INI = cache.ini;
+    else { mostrar('bannerCarga', 'No se pudo cargar: ' + esc(e.message) + '. Revise la conexión y recargue la página.', 'error'); return; }
+  }
+  ocultar('bannerCarga');
+  FUN = INI.funcionarios || [];
+  const areas = Array.from(new Set(FUN.map(f => f.AREA).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'es'));
+  $('area').innerHTML = '<option value="">Seleccione…</option>' + areas.map(a => '<option>' + esc(a) + '</option>').join('');
+  const porUpz = {};
+  (INI.barrios || []).forEach(b => { (porUpz[b.upz] = porUpz[b.upz] || []).push(b); });
+  $('barrio').innerHTML = '<option value="">Elija el barrio…</option>' + Object.keys(porUpz).sort().map(u => '<optgroup label="UPZ ' + esc(u) + '">' +
+    porUpz[u].map(b => '<option value="' + esc(b.cod) + '">' + esc(b.nombre) + '</option>').join('') + '</optgroup>').join('');
+  const yo = leer('cv360_ex_fun') || leer('cv360_cp_fun');   // si ya se eligió en compromisos/, se reutiliza
+  if (yo && FUN.some(f => f.ID_FUNCIONARIO === yo.id)) { $('area').value = yo.area; pintarFuncionarios(); $('funcionario').value = yo.id; }
+  $('area').onchange = () => { pintarFuncionarios(); };
+  $('funcionario').onchange = () => { if (yoId()) guardar('cv360_ex_fun', { id: yoId(), area: $('area').value }); };
+  $('btnBuscar').onclick = () => abrir($('buscar').value);
+  $('buscar').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); abrir($('buscar').value); } };
+  $('btnBarrio').onclick = verBarrio;
+  const q = new URLSearchParams(location.search).get('codigo');
+  if (q) { $('buscar').value = q; await abrir(q); }
+}
+function pintarFuncionarios() {
+  const a = norm($('area').value);
+  const fs = FUN.filter(f => norm(f.AREA) === a).sort((x, y) => nombre(x.NOMBRE_VISIBLE).localeCompare(nombre(y.NOMBRE_VISIBLE), 'es'));
+  $('funcionario').innerHTML = '<option value="">' + (a ? 'Seleccione…' : 'Elija primero el área…') + '</option>' +
+    fs.map(f => '<option value="' + esc(f.ID_FUNCIONARIO) + '">' + esc(nombre(f.NOMBRE_VISIBLE)) + ' (' + esc(f.ID_FUNCIONARIO) + ')</option>').join('');
+}
+const yoId = () => $('funcionario').value;
+function falta() { if (yoId()) return false; mostrar('avisoBuscar', 'Elija primero su área y su nombre.', 'alerta'); return true; }
+function error(e) { mostrar('avisoBuscar', esc(e.message), e.estado === 'not_found' || e.estado === 'sin_permiso' ? 'alerta' : 'error'); }
+
+/* ══════════════ BARRIO ══════════════ */
+async function verBarrio() {
+  ocultar('avisoBuscar'); $('listaBarrio').innerHTML = '';
+  if (falta()) return;
+  if (!$('barrio').value) { mostrar('avisoBuscar', 'Elija el barrio.', 'alerta'); return; }
+  let d;
+  try { d = await api({ recurso: 'expediente_barrio', cod_barrio: $('barrio').value, id_funcionario: yoId() }); } catch (e) { error(e); return; }
+  if (!d.casos.length) { mostrar('avisoBuscar', 'No hay casos registrados en ' + esc(d.barrio.nombre) + '.', 'ok'); return; }
+  mostrar('avisoBuscar', '<b>' + d.casos.length + '</b> caso(s) en ' + esc(d.barrio.nombre) + ' (UPZ ' + esc(d.barrio.upz) + '): abiertos primero, por prioridad.', 'info');
+  $('listaBarrio').innerHTML = d.casos.map(c => '<button type="button" class="tarjeta" data-c="' + esc(c.codigo) + '"><div class="cod">' + esc(c.codigo) + ' ' + ins(EST_CASO, c.estado) + '</div>' +
+    '<div>' + esc(c.problematica || c.cod_problematica) + '</div><div class="meta"><span>Prioridad ' + esc(c.prioridad || '—') + (c.indice ? ' (' + esc(c.indice) + ')' : '') + '</span>' +
+    '<span>Registrado ' + esc(fechaCorta(c.fecha_registro)) + '</span></div></button>').join('');
+  $('listaBarrio').querySelectorAll('.tarjeta').forEach(b => { b.onclick = () => { $('buscar').value = b.dataset.c; abrir(b.dataset.c); }; });
+}
+
+/* ══════════════ EXPEDIENTE ══════════════ */
+async function abrir(cod) {
+  cod = String(cod || '').trim().toUpperCase();
+  ocultar('avisoBuscar');
+  if (falta()) return;
+  if (!/^DTH?-\d{8}-\d{3}$/.test(cod)) { mostrar('avisoBuscar', 'El código tiene la forma DT-AAAAMMDD-NNN (o DTH- para los históricos).', 'error'); return; }
+  let d;
+  try { d = await api({ recurso: 'expediente', codigo: cod, id_funcionario: yoId() }); } catch (e) { ocultar('secExp'); error(e); return; }
+  pintar(d);
+  $('secExp').classList.remove('oculto');
+  $('secExp').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function pintar(d) {
+  const f = d.ficha, r = d.resumen, fila = (k, v) => v ? '<tr><td>' + k + '</td><td>' + v + '</td></tr>' : '';
+  $('expTitulo').textContent = f.id_problematica;
+  $('expFicha').innerHTML = '<div style="font-size:16px;margin-bottom:6px">' + esc(f.problematica || f.cod_problematica) + ' ' + ins(EST_CASO, f.estado) + '</div><table class="ficha">' +
+    fila('Código del área', esc(f.cod_area_caso)) + fila('Asociadas', f.asociadas.map(esc).join('<br>')) +
+    fila('Barrio', esc(f.barrio || f.cod_barrio) + (f.upz ? ' · UPZ ' + esc(f.upz) : '') + (f.zona ? ' · ' + esc(f.zona) : '')) +
+    fila('Prioridad', esc(f.prioridad) + (f.indice_prioridad ? ' (índice ' + esc(f.indice_prioridad) + ')' : '')) + fila('Área', esc(f.area)) + fila('Eje', esc(f.eje)) +
+    fila('Fecha del hecho', esc(fechaCorta(f.fecha_hecho))) + fila('Registrado', esc(fechaCorta(f.fecha_registro)) + (f.dias_desde_registro !== '' ? ' · hace ' + esc(f.dias_desde_registro) + ' días' : '')) +
+    fila('Origen', f.origen === 'HISTORICO' ? 'Histórico (antes del formulario nuevo)' : esc(f.origen)) + '</table>';
+  const t = (n, txt, alerta) => '<div class="tile' + (alerta ? ' alerta' : '') + '"><b>' + esc(n === '' ? '—' : n) + '</b><span>' + esc(txt) + '</span></div>';
+  $('expResumen').innerHTML = '<div class="tiles">' + t(r.registros, 'registros') + t(r.actividades, 'actividades (' + r.actividades_con_reporte + ' con reporte' + (r.actividades_canceladas ? ', ' + r.actividades_canceladas + ' cancelada(s)' : '') + ')') +
+    t(r.reportes, 'reportes') + t(r.compromisos_abiertos, 'compromisos pendientes') + t(r.compromisos_vencidos, 'compromisos vencidos', r.compromisos_vencidos > 0) +
+    t(r.dias_sin_actuacion, 'días sin actuación', f.abierto && r.dias_sin_actuacion >= 45) + '</div>' +
+    (r.ultimo_resultado ? '<p class="ayuda" style="margin-bottom:10px">Último resultado reportado: <b>' + esc(r.ultimo_resultado) + '</b></p>' : '');
+  const cpUrl = c => CONFIG.COMPROMISOS_URL + '?codigo=' + encodeURIComponent(c);
+  $('expLinea').innerHTML = d.linea.length ? d.linea.map(e => {
+    let q = '', det = '';
+    if (e.tipo === 'REGISTRO') { q = (e.resultado === 'NUEVO' || e.resultado === 'NUEVO_CONFIRMADO' ? 'Registro inicial' : e.resultado === 'PERSISTENTE' ? 'Nuevo registro: el caso volvió a aparecer' : 'Registro sumado');
+      det = [e.verificacion === 'TERRENO' ? 'En terreno' : e.verificacion === 'OFICINA' ? 'Desde oficina' : '', e.id_funcionario].filter(Boolean).join(' · '); }
+    if (e.tipo === 'ESTADO') { q = 'Estado: ' + (EST_CASO[e.de] || [e.de])[0] + ' → ' + (EST_CASO[e.a] || [e.a])[0]; det = [e.motivo, e.codigo, e.id_funcionario].filter(Boolean).join(' · '); }
+    if (e.tipo === 'ACTIVIDAD') { q = 'Actividad <span class="cod">' + esc(e.codigo) + '</span>'; det = [e.area, e.estado ? nombre(e.estado) : '', e.codigo_reporte ? 'reporte ' + e.codigo_reporte : 'sin reporte', e.id_funcionario].filter(Boolean).join(' · '); }
+    if (e.tipo === 'REPORTE') { q = 'Reporte <span class="cod">' + esc(e.codigo) + '</span>' + (e.resultado ? ': ' + esc(e.resultado) : '');
+      det = [e.actividad, e.se_realizo === 'No' ? 'No se realizó' : '', e.percepcion_antes ? 'Percepción antes: ' + e.percepcion_antes : '', e.percepcion_despues ? 'después: ' + e.percepcion_despues : '', e.id_funcionario].filter(Boolean).join(' · '); }
+    if (e.tipo === 'COMPROMISO') { q = 'Compromiso <a class="cod" href="' + esc(cpUrl(e.codigo)) + '">' + esc(e.codigo) + '</a> ' + ins(EST_CP, e.estado) + '<br>' + esc(e.que);
+      det = ['Responsable: ' + (e.responsable || '—'), 'fecha límite ' + fechaCorta(e.fecha_limite), e.evidencia ? 'evidencia: ' + e.evidencia : ''].filter(Boolean).join(' · '); }
+    return '<li class="' + esc(e.tipo) + '"><div class="f">' + esc(fechaCorta(e.fecha)) + '</div><div class="q">' + (e.tipo === 'ACTIVIDAD' || e.tipo === 'REPORTE' || e.tipo === 'COMPROMISO' ? q : esc(q)) + '</div>' +
+      (det ? '<div class="d">' + esc(det) + '</div>' : '') + '</li>';
+  }).join('') : '<li>Sin eventos registrados.</li>';
+}
+
+cargar();
+</script>
+</body>
+</html>
