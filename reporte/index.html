@@ -114,6 +114,8 @@ textarea{min-height:92px;resize:vertical}
 .bloque{border:1.5px dashed var(--azul-m);background:#fbfcfe;border-radius:14px;padding:16px}
 .bloque>h3{font-size:15px;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .bloque>.ayuda:first-of-type{margin:0 0 14px}
+.compTarj{border:1px solid var(--borde);border-radius:12px;padding:12px 12px 2px;margin:0 0 12px;background:#fff}
+.compCab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--navy)}
 .defs{margin-top:12px;border-left:4px solid var(--azul);background:var(--azul-l);border-radius:0 12px 12px 0;padding:10px 14px;font-size:13.5px;color:var(--navy)}
 .defs p+p{margin-top:6px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
@@ -311,8 +313,13 @@ input[type=time]:focus,input[type=number]:focus{outline:none;border-color:var(--
       <div id="s5resto">
       <div class="campo"><label class="t req" for="compromisos">¿Se generaron compromisos?</label><select id="compromisos"><option value="">Seleccione…</option><option value="SI">Sí</option><option value="NO">No</option></select></div>
       <div id="compBox" class="bloque oculto">
-        <div class="campo"><label class="t req">¿Con quién son los compromisos?</label><div id="chipsComp" class="chips"></div></div>
-        <div class="campo"><label class="t req" for="descComp">Describa los compromisos</label><textarea id="descComp" class="pii" maxlength="1000" placeholder="Qué se acordó, quién lo hace y para cuándo."></textarea></div>
+        <div class="ayuda">Registre <b>cada compromiso por separado</b>: qué se hará, quién responde y para cuándo. Así se le puede hacer seguimiento.</div>
+        <div id="listaComp"></div>
+        <button type="button" class="btn az pq" id="btnAgregarComp">＋ Agregar compromiso</button>
+        <div class="oculto" id="compViejo">   <!-- RP-HTML-1.7: reemplazado por las tarjetas; se conserva oculto para el borrador de versiones anteriores -->
+        <div class="campo"><label class="t">¿Con quién son los compromisos?</label><div id="chipsComp" class="chips"></div></div>
+        <div class="campo"><label class="t" for="descComp">Describa los compromisos</label><textarea id="descComp" class="pii" maxlength="1000"></textarea></div>
+        </div>
       </div>
       <div class="campo"><label class="t req" for="seguimiento">¿Requiere seguimiento?</label><select id="seguimiento"><option value="">Seleccione…</option></select></div>
       <div class="campo"><label class="t req">Fotos de la actividad (1 a 10)</label>
@@ -359,7 +366,7 @@ input[type=time]:focus,input[type=number]:focus{outline:none;border-color:var(--
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'RP-HTML-1.6',
+  VERSION: 'RP-HTML-1.7',
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio de problemáticas y agendamiento (Problematicas.gs v3.4 + Reporte.gs)
   PROBLEMATICAS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/',   // «Registrar una problemática observada»
   REVISION_ANTES_DE_ENVIAR: true, CACHE_HORAS: 24, FOTO_LADO_MAX: 1024, FOTO_CALIDAD: 0.6, FOTOS_MAX: 10
@@ -802,11 +809,7 @@ function validar() {
   if (percepcionMedida() && !v('medicion')) add('Indique cómo se midió la percepción', 'medicion');
   if (!sel.prob.size) add('Indique las problemáticas observadas (o «Ninguna»)', 'chipsProbObs');
   if (!v('compromisos')) add('Indique si se generaron compromisos', 'compromisos');
-  if ($('compromisos').value === 'SI') {
-    if (!sel.comp.size) add('Indique con quién son los compromisos', 'chipsComp');
-    if ($('descComp').value.trim().length < 10) add('Describa los compromisos', 'descComp');
-    else if (textoSinSentido_($('descComp').value, 2)) add('Los compromisos parecen escritos al azar', 'descComp');
-  }
+  if (compSi()) problemasComp().forEach(([m, id]) => add(m, id));   // RP-HTML-1.7
   if (!v('seguimiento')) add('Indique si requiere seguimiento', 'seguimiento');
   if (!fotos.length) add('Adjunte al menos 1 foto de la actividad', 'btnFoto');
   if ($('obs').value.trim() && textoSinSentido_($('obs').value, 1)) add('Las observaciones parecen escritas al azar', 'obs');
@@ -868,6 +871,98 @@ function autoRango() {   // al escribir la cifra exacta, el rango se elige solo 
   if (s === '' || !Number.isInteger(n) || !r || $('asistentes').value.indexOf('No aplica') === 0 || $('asistentes').value === r) return;
   $('asistentes').value = r; sincTarjetas('asistentes');
 }
+/* ══════════════ COMPROMISOS ESTRUCTURADOS (RP-HTML-1.7 · C-11 fase 3.1, 02g R10) ══════════════
+   Cada compromiso es una tarjeta: con quién, qué se hará, quién responde, fecha límite y quién le hace seguimiento.
+   El servicio (RP-1.4) los guarda en la hoja COMPROMISOS con su código CP- y arma las columnas de siempre. */
+let COMP = [];
+const COMP_RESP = () => LISTAS.comp_responsable || { FUNCIONARIO: 'Funcionario de la Alcaldía', ENTIDAD: 'Entidad', COMUNIDAD: 'Comunidad u organización' };
+const COMP_MAX = () => LISTAS.comp_max || 10, COMP_DIAS = () => LISTAS.comp_dias_max || 180;
+const COMP_MIN = () => LISTAS.comp_min_que || 15, COMP_MAXQ = () => LISTAS.comp_max_que || 300;
+const diaMas = n => fechaISO(new Date(Date.now() + n * 864e5));
+const compNuevo = () => ({ tipo: '', que: '', rtipo: '', rid: '', rdet: '', seg: '', fecha: '' });
+function agregarComp() {
+  if (COMP.length >= COMP_MAX()) return;
+  COMP.push(compNuevo()); pintarComp(); cambio();
+  const q = $('comp' + (COMP.length - 1) + 'tipo'); if (q) q.focus();
+}
+function quitarComp(i) { COMP.splice(i, 1); pintarComp(); cambio(); }
+function opcionesHtml(lista, valor) {
+  return '<option value="">Seleccione…</option>' + lista.map(([v, t]) => '<option value="' + esc(v) + '"' + (v === valor ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+}
+function opcionesFun(valor, vacio) {
+  const areas = [...new Set(FUN.map(f => f.AREA))].sort();
+  return '<option value="">' + esc(vacio || 'Seleccione…') + '</option>' + areas.map(a => '<optgroup label="' + esc(a) + '">' + FUN.filter(f => f.AREA === a)
+    .map(f => '<option value="' + esc(f.ID_FUNCIONARIO) + '"' + (f.ID_FUNCIONARIO === valor ? ' selected' : '') + '>' + esc(f.NOMBRE_VISIBLE + ' (' + f.ID_FUNCIONARIO + ')') + '</option>').join('') + '</optgroup>').join('');
+}
+function pintarComp() {
+  const ents = (LISTAS.entidades || []).filter(x => x !== LISTAS.sin_articulacion);
+  $('listaComp').innerHTML = COMP.map((c, i) => {
+    const id = k => 'comp' + i + k, at = k => ' id="' + id(k) + '" data-i="' + i + '" data-k="' + k + '"';
+    let resp = '';
+    if (c.rtipo === 'FUNCIONARIO') resp = '<div class="campo"><label class="t req" for="' + id('rid') + '">Funcionario responsable</label><select' + at('rid') + '>' + opcionesFun(c.rid) + '</select></div>';
+    else if (c.rtipo === 'ENTIDAD') resp = '<div class="campo"><label class="t req" for="' + id('rid') + '">Entidad responsable</label><select' + at('rid') + '>' + opcionesHtml(ents.map(x => [x, x]), c.rid) + '</select>' +
+      (c.rid === 'Otra' ? '<input type="text" class="pii"' + at('rdet') + ' maxlength="100" placeholder="¿Cuál entidad?" value="' + esc(c.rdet) + '" style="margin-top:6px">' : '') + '</div>';
+    else if (c.rtipo === 'COMUNIDAD') resp = '<div class="campo"><label class="t req" for="' + id('rdet') + '">Organización o grupo de la comunidad</label><input type="text" class="pii"' + at('rdet') +
+      ' maxlength="100" placeholder="Ej.: Junta de Acción Comunal del barrio" value="' + esc(c.rdet) + '"><div class="ayuda">Sin nombres de personas: escriba la organización o el grupo.</div></div>';
+    return '<div class="compTarj"><div class="compCab"><b>Compromiso ' + (i + 1) + '</b><button type="button" class="btn gr pq" data-quitar="' + i + '">Quitar</button></div>' +
+      '<div class="campo"><label class="t req" for="' + id('tipo') + '">¿Con quién es?</label><select' + at('tipo') + '>' + opcionesHtml((LISTAS.tipo_compromisos || []).map(x => [x, x]), c.tipo) + '</select></div>' +
+      '<div class="campo"><label class="t req" for="' + id('que') + '">¿Qué se hará?</label><textarea class="pii"' + at('que') + ' maxlength="600" placeholder="Ej.: Gestionar la poda de árboles y la revisión de las luminarias del parque">' + esc(c.que) + '</textarea>' +
+      '<div class="ayuda" id="' + id('cont') + '"></div></div>' +
+      '<div class="campo"><label class="t req" for="' + id('rtipo') + '">¿Quién responde?</label><select' + at('rtipo') + '>' + opcionesHtml(Object.entries(COMP_RESP()), c.rtipo) + '</select></div>' + resp +
+      '<div class="campo"><label class="t req" for="' + id('fecha') + '">Fecha límite</label><input type="date"' + at('fecha') + ' min="' + diaMas(1) + '" max="' + diaMas(COMP_DIAS()) + '" value="' + esc(c.fecha) + '"></div>' +
+      '<div class="campo"><label class="t" for="' + id('seg') + '">¿Quién le hace seguimiento?</label><select' + at('seg') + '>' + opcionesFun(c.seg, 'Yo (quien reporta)') + '</select>' +
+      '<div class="ayuda">Esta persona recibirá los avisos antes de que venza.</div></div></div>';
+  }).join('');
+  $('btnAgregarComp').classList.toggle('oculto', COMP.length >= COMP_MAX());
+  $('btnAgregarComp').textContent = COMP.length ? '＋ Agregar otro compromiso' : '＋ Agregar compromiso';
+  COMP.forEach((c, i) => contadorComp(i));
+}
+function contadorComp(i) {
+  const el = $('comp' + i + 'cont'); if (!el) return;
+  const n = COMP[i].que.trim().length, max = COMP_MAXQ();
+  el.textContent = n + ' de ' + max + (n > max ? ' · sobran ' + (n - max) + ': resúmalo' : '');
+  el.style.color = n > max ? 'var(--rojo)' : '';
+}
+function eventoComp(e) {
+  const el = e.target;
+  if (e.type === 'click') { if (el.dataset && el.dataset.quitar !== undefined) quitarComp(Number(el.dataset.quitar)); return; }
+  const i = Number(el.dataset.i), k = el.dataset.k;
+  if (!k || !COMP[i] || (e.type === 'input' && el.tagName === 'SELECT')) return;
+  COMP[i][k] = el.value;
+  if (k === 'rtipo' || (k === 'rid' && COMP[i].rtipo === 'ENTIDAD')) {
+    if (k === 'rtipo') COMP[i].rid = '';
+    COMP[i].rdet = ''; pintarComp();
+    const sig = $('comp' + i + (COMP[i].rtipo === 'COMUNIDAD' || COMP[i].rid === 'Otra' ? 'rdet' : k === 'rtipo' ? 'rid' : 'fecha')); if (sig) sig.focus();
+  } else if (k === 'que') contadorComp(i);
+  cambio();
+}
+function problemasComp() {
+  const out = [], hoy = fechaISO(new Date()), max = diaMas(COMP_DIAS()), vistos = {};
+  if (!COMP.length) out.push(['Agregue al menos un compromiso (qué se hará, quién responde y para cuándo)', 'btnAgregarComp']);
+  COMP.forEach((c, i) => {
+    const n = 'Compromiso ' + (i + 1) + ': ', id = k => 'comp' + i + k, q = c.que.trim();
+    if (!c.tipo) out.push([n + 'elija con quién es', id('tipo')]);
+    if (q.length < COMP_MIN()) out.push([n + 'escriba qué se hará (mínimo ' + COMP_MIN() + ' caracteres)', id('que')]);
+    else if (q.length > COMP_MAXQ()) out.push([n + 'el texto pasa de ' + COMP_MAXQ() + ' caracteres: resúmalo', id('que')]);
+    else if (textoSinSentido_(q, 2)) out.push([n + 'parece escrito al azar', id('que')]);
+    if (!c.rtipo) out.push([n + 'indique quién responde', id('rtipo')]);
+    else if (c.rtipo !== 'COMUNIDAD' && !c.rid) out.push([n + 'elija el responsable', id('rid')]);
+    else if (c.rtipo === 'ENTIDAD' && c.rid === 'Otra' && c.rdet.trim().length < 2) out.push([n + 'escriba cuál entidad', id('rdet')]);
+    else if (c.rtipo === 'COMUNIDAD' && c.rdet.trim().length < 3) out.push([n + 'escriba la organización o el grupo de la comunidad', id('rdet')]);
+    if (!c.fecha) out.push([n + 'indique la fecha límite', id('fecha')]);
+    else if (c.fecha <= hoy) out.push([n + 'la fecha límite debe ser posterior a hoy', id('fecha')]);
+    else if (c.fecha > max) out.push([n + 'la fecha límite no puede pasar de ' + COMP_DIAS() + ' días', id('fecha')]);
+    const clave = q.toLowerCase().replace(/\s+/g, ' ') + '|' + (c.rtipo === 'COMUNIDAD' ? 'COMUNIDAD' : c.rid) + '|' + c.rdet.trim().toLowerCase();
+    if (q && vistos[clave]) out.push([n + 'está repetido', id('que')]);
+    vistos[clave] = 1;
+  });
+  return out;
+}
+const compSi = () => $('compromisos').value === 'SI';
+function compDetalle() {
+  return COMP.map(c => ({ tipo: c.tipo, que: c.que.trim(), responsable_tipo: c.rtipo, responsable_id: c.rtipo === 'COMUNIDAD' ? '' : c.rid,
+    responsable_detalle: c.rdet.trim(), seguimiento_id: c.seg || $('funcionario').value, fecha_limite: c.fecha }));
+}
 const percepcionMedida = () => ($('percAntes').value && $('percAntes').value !== 'No se midió') || ($('percDespues').value && $('percDespues').value !== 'No se midió');
 const SECCION_DE = { mapaCampo: 2, codigoSC: 1, seRealizo: 1, motivoNo: 1, motivoNoOtro: 1, reprog: 1, accion: 3, verif: 4, medicion: 4, area: 2, funcionario: 2, fechaReal: 2, hora: 2, duracion: 2, modalidad: 2, lugar: 2, direccion: 2,
   queSeHizo: 3, programa: 3, chipsPob: 3, asistentes: 3, asistExacto: 3, participacion: 3, entOtra: 3, fp: 3, acompFp: 3, armas: 3, requisados: 3, capturas: 3,
@@ -902,6 +997,7 @@ function bloquesCondicionales() {
   $('btnEnviar').textContent = no ? 'Enviar: no se realizó' : 'Enviar reporte';
   $('fpBox').classList.toggle('oculto', $('fp').value !== 'SI');
   $('compBox').classList.toggle('oculto', $('compromisos').value !== 'SI');
+  if (compSi() && !COMP.length && !restaurando && LISTAS) { COMP.push(compNuevo()); pintarComp(); }   // la primera tarjeta aparece sola
   $('entOtra').classList.toggle('oculto', !sel.ent.has('Otra'));
   const caso = !!(ACT && ACT.caso);
   $('resultadoBox').classList.toggle('oculto', !caso);
@@ -951,7 +1047,7 @@ const CAMPOS = ['codigoSC', 'area', 'funcionario', 'fechaReal', 'hora', 'duracio
   'seRealizo', 'motivoNo', 'motivoNoOtro', 'reprog', 'verif', 'medicion', 'accion', 'meta', 'puntoOrigen'];
 let tB = null;
 function guardarBorrador() { if (restaurando) return; clearTimeout(tB); tB = setTimeout(() => {
-  const b = { t: Date.now(), idEnvio, act: ACT, sel: Object.fromEntries(Object.entries(sel).map(([k, x]) => [k, [...x]])), campos: Object.fromEntries(CAMPOS.map(c => [c, $(c).value])) };
+  const b = { t: Date.now(), idEnvio, act: ACT, comp: COMP, sel: Object.fromEntries(Object.entries(sel).map(([k, x]) => [k, [...x]])), campos: Object.fromEntries(CAMPOS.map(c => [c, $(c).value])) };
   if (!guardar('cv360_rp_borrador', Object.assign({}, b, { fotos }))) guardar('cv360_rp_borrador', b);
 }, 400); }
 function restaurarBorrador() {
@@ -961,6 +1057,7 @@ function restaurarBorrador() {
   $('area').value = b.campos.area || ''; pintarFuncionarios();
   CAMPOS.forEach(c => { if (c !== 'area' && b.campos[c] !== undefined) $(c).value = b.campos[c]; });
   fotos = b.fotos || []; pintarFotos();
+  COMP = Array.isArray(b.comp) ? b.comp : []; pintarComp();
   $('buscaAcomp').value = ''; pintarAcompanantes(); pintarEntidades(); pintarProblematicas(); pintarChipsLista('chipsPob', LISTAS.poblacion || [], sel.pob);
   pintarChipsLista('chipsAsp', LISTAS.aspectos || [], sel.asp); pintarChipsLista('chipsComp', LISTAS.tipo_compromisos || [], sel.comp);
   if (ACT) { const ac = $('accion').value; pintarActividad(); pintarAcciones(); $('accion').value = b.campos.accion || ac; mostrar('scEstado', '✓ Actividad: <b>' + esc(ACT.codigo) + '</b>', 'ok'); }
@@ -986,7 +1083,7 @@ function payload() {
     capturas: fp ? num('capturas') : '', incautacion_spa: fp ? $('spa').value : '',
     resultado_caso: ACT && ACT.caso ? $('resultado').value : '', percepcion_antes: $('percAntes').value, percepcion_despues: $('percDespues').value,
     problematicas_observadas: [...sel.prob], aspectos_positivos: [...sel.asp], compromisos: $('compromisos').value,
-    tipo_compromisos: $('compromisos').value === 'SI' ? [...sel.comp] : [], desc_compromisos: $('compromisos').value === 'SI' ? $('descComp').value.trim() : '',
+    tipo_compromisos: compSi() ? [...new Set(COMP.map(c => c.tipo))] : [], desc_compromisos: '', compromisos_detalle: compSi() ? compDetalle() : [],   // RP-HTML-1.7
     requiere_seguimiento: $('seguimiento').value, observaciones: $('obs').value.trim(), confirmacion_sin_pii: $('sinPii').checked, fotos: noRealizada() ? [] : fotos.slice(),
     // v1.1 · indicadores (C-07)
     se_realizo: $('seRealizo').value, motivo_no_realizacion: noRealizada() ? $('motivoNo').value : '', motivo_no_realizacion_otro: noRealizada() && $('motivoNo').value === 'Otro' ? $('motivoNoOtro').value.trim() : '',
@@ -1016,7 +1113,7 @@ function filasResumen() {
     ['Meta PDL', $('meta').value],
     ['Percepción', $('percAntes').value + ' → ' + $('percDespues').value + ($('medicion').value && percepcionMedida() ? ' (' + $('medicion').value.toLowerCase() + ')' : '')],
     ['Problemáticas observadas', [...sel.prob].map(nombreProb).join(', ')],
-    ['Compromisos', $('compromisos').value === 'SI' ? [...sel.comp].join(', ') : 'No'],
+    ['Compromisos', compSi() ? COMP.length + ': ' + COMP.map(c => c.que.trim().slice(0, 60) + ' (hasta ' + c.fecha + ')').join(' · ') : 'No'],
     ['Seguimiento', $('seguimiento').value], ['Fotos', String(fotos.length)]
   ].filter(f => f[1]);
 }
@@ -1070,6 +1167,8 @@ function mostrarExito(r, resumen) {
     : (r.caso ? '<div class="aviso ok">El caso <b>' + esc(r.caso.codigo) + '</b> ' + (r.caso.cambio ? 'pasó de ' + esc(r.caso.estado_anterior) + ' a <b>' + esc(r.caso.estado) + '</b>.' : 'sigue <b>' + esc(r.caso.estado) + '</b>.') + '</div>'
                : '<div class="aviso ok">Reporte de actividad transversal guardado.</div>');
   $('exitoResumen').innerHTML = resumen.map(f => '<dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd>').join('');
+  if ((r.compromisos || []).length) $('exitoMsg').innerHTML += '<div class="aviso info">Compromisos registrados: <b>' +
+    r.compromisos.map(c => esc(c.codigo) + ' (hasta ' + esc(c.fecha_limite) + ')').join(', ') + '</b>. Quedan para seguimiento.</div>';
   $('exitoAvisos').innerHTML = (r.avisos || []).map(a => '<div class="aviso alerta">' + esc(a) + '</div>').join('');
   $('btnRegistrarProb').classList.toggle('oculto', !(ultimo && ultimo.probObs.length));
   $('btnRegistrarProb').href = CONFIG.PROBLEMATICAS_URL;
@@ -1129,7 +1228,7 @@ async function copiarCodigo() {
 }
 function nuevo() {
   const area = $('area').value, fun = $('funcionario').value;
-  $('f').reset(); idEnvio = nuevoId(); ACT = null; fotos = []; Object.values(sel).forEach(s => s.clear());
+  $('f').reset(); idEnvio = nuevoId(); ACT = null; fotos = []; COMP = []; pintarComp(); Object.values(sel).forEach(s => s.clear());
   $('area').value = area; pintarFuncionarios(); $('funcionario').value = fun;
   ['armas', 'requisados', 'capturas'].forEach(id => $(id).value = '0'); $('spa').value = 'NO'; delete $('accionBox').dataset.hay;
   $('buscaAcomp').value = ''; pintarAcompanantes(); pintarEntidades(); pintarProblematicas(); pintarChipsLista('chipsPob', LISTAS.poblacion || [], sel.pob);
@@ -1156,6 +1255,8 @@ document.addEventListener('DOMContentLoaded', () => {
    'seRealizo', 'motivoNo', 'reprog', 'verif', 'medicion', 'accion', 'meta']
     .forEach(id => $(id).addEventListener('change', cambio));
   $('sinPii').addEventListener('change', cambio);
+  $('btnAgregarComp').onclick = agregarComp;
+  ['input', 'change', 'click'].forEach(t => $('listaComp').addEventListener(t, eventoComp));   // RP-HTML-1.7
   $('btnFoto').onclick = () => $('fotoInput').click();
   $('fotoInput').addEventListener('change', async e => {
     for (const file of [...e.target.files].slice(0, CONFIG.FOTOS_MAX - fotos.length)) { try { fotos.push(await leerFoto(file)); } catch (err) { mostrar('errores', 'No se pudo leer la foto: ' + esc(err.message), 'error'); } }
