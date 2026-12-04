@@ -63,7 +63,7 @@ table.ficha td:first-child{color:var(--t3);width:150px;padding-right:10px}
 .linea li{position:relative;padding:0 0 16px}
 .linea li::before{content:"";position:absolute;left:-24px;top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--azul)}
 .linea li.ESTADO::before{border-color:var(--dorado)}.linea li.ACTIVIDAD::before{border-color:var(--teal)}.linea li.REPORTE::before{border-color:var(--verde)}
-.linea li.COMPROMISO::before{border-color:var(--naranja)}.linea li.REGISTRO::before{border-color:var(--navy)}
+.linea li.COMPROMISO::before{border-color:var(--naranja)}.linea li.VERIFICACION::before,.linea li.CIERRE::before{border-color:var(--verde)}.linea li.REGISTRO::before{border-color:var(--navy)}
 .linea .f{font-size:12.5px;color:var(--t3)}
 .linea .q{font-size:14.5px;color:var(--t1)}
 .linea .d{font-size:13px;color:var(--t2)}
@@ -114,7 +114,7 @@ footer{max-width:760px;margin:0 auto;padding:0 16px 30px;font-size:12px;color:va
 <script>
 /* ══════════════ CONFIGURACIÓN (completar al desplegar) ══════════════ */
 const CONFIG = {
-  VERSION: 'EXP-HTML-1.1',   // 1.1: acepta también SC-, RP- y CP- (lleva al caso al que pertenecen)
+  VERSION: 'EXP-HTML-1.2',   // 1.2: verificación y cierre en la línea de tiempo · 1.1: acepta también SC-, RP- y CP- (lleva al caso al que pertenecen)
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwi6BllrgobQjspAHppkSxqTiwubOYMBuJEQJ3Iq6KsomEeRhyfSqvYLtOFPEWRTXY/exec',   // el MISMO servicio (Problematicas.gs v3.7 + Expediente.gs)
   COMPROMISOS_URL: 'https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/compromisos/',
   CACHE_HORAS: 24
@@ -244,6 +244,8 @@ function pintar(d) {
       det = [e.actividad, e.se_realizo === 'No' ? 'No se realizó' : '', e.percepcion_antes ? 'Percepción antes: ' + e.percepcion_antes : '', e.percepcion_despues ? 'después: ' + e.percepcion_despues : '', e.id_funcionario].filter(Boolean).join(' · '); }
     if (e.tipo === 'COMPROMISO') { q = 'Compromiso <a class="cod" href="' + esc(cpUrl(e.codigo)) + '">' + esc(e.codigo) + '</a> ' + ins(EST_CP, e.estado) + '<br>' + esc(e.que);
       det = ['Responsable: ' + (e.responsable || '—'), 'fecha límite ' + fechaCorta(e.fecha_limite), e.evidencia ? 'evidencia: ' + e.evidencia : ''].filter(Boolean).join(' · '); }
+    if (e.tipo === 'VERIFICACION') { q = 'Verificación: ' + (e.resultado || '—'); det = [e.medio, e.codigo, e.id_funcionario].filter(Boolean).join(' · '); }
+    if (e.tipo === 'CIERRE') { q = 'Cierre del caso' + (e.concepto ? ': ' + e.concepto : ''); det = e.id_funcionario; }
     return '<li class="' + esc(e.tipo) + '"><div class="f">' + esc(fechaCorta(e.fecha)) + '</div><div class="q">' + (e.tipo === 'ACTIVIDAD' || e.tipo === 'REPORTE' || e.tipo === 'COMPROMISO' ? q : esc(q)) + '</div>' +
       (det ? '<div class="d">' + esc(det) + '</div>' : '') + '</li>';
   }).join('') : '<li>Sin eventos registrados.</li>';
