@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Inicio · Aprende CONVIVE 360°</title>
+<style>
+:root{--azul:#0053bb;--azul-o:#00449a;--azul-l:#e6eefa;--navy:#0d1f3c;--fondo:#f5f7fa;--blanco:#fff;--rojo:#c0392b;--rojo-l:#fbeae8;
+--verde:#1e8e4e;--verde-l:#e7f5ec;--naranja:#c76a12;--naranja-l:#fdf1e6;--teal:#2e86ab;--dorado:#b8892b;--t1:#0d1f3c;--t2:#33435c;--t3:#5f6f86;
+--borde:#d6dde8;--radio:16px;--sombra:0 1px 2px rgba(13,31,60,.06),0 6px 18px rgba(13,31,60,.06);--fuente:'Public Sans','Segoe UI',Arial,Helvetica,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:var(--fuente);background:var(--fondo);color:var(--t1);font-size:16px;line-height:1.55}
+a{color:var(--azul)}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 6px 20px rgba(13,31,60,.25)}
+header.top .in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.marca{width:40px;height:40px;border-radius:12px;background:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;text-decoration:none;flex:none}
+header.top .tt{font-weight:700;font-size:15px;line-height:1.2}header.top .tt small{display:block;font-weight:400;font-size:12px;color:#b9c6dc}
+nav.roles{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav.roles a{color:#dfe7f5;text-decoration:none;font-size:13.5px;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+nav.roles a[aria-current=page],nav.roles a:hover{background:#fff;color:var(--navy)}
+.hero{background:linear-gradient(160deg,#0d1f3c 0%,#123a7a 100%);color:#fff}
+.hero .in{max-width:1080px;margin:0 auto;padding:36px 16px 40px}
+.hero .ey{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#d9b45a;font-weight:700}
+.hero h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:8px 0 10px;max-width:820px}
+.hero p{color:#cfdaee;max-width:760px}
+.hero .acc{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--azul);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:11px 16px;border-radius:12px;border:0}
+.btn.sec{background:#fff;color:var(--navy)}.btn.min{background:var(--azul-l);color:var(--azul-o)}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 80px;display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:start}
+.wrap.una{grid-template-columns:1fr}
+aside.toc{position:sticky;top:76px;background:#fff;border:1px solid var(--borde);border-radius:var(--radio);padding:14px;box-shadow:var(--sombra);max-height:calc(100vh - 96px);overflow:auto}
+aside.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--t3);margin-bottom:8px}
+aside.toc a{display:block;text-decoration:none;color:var(--t2);font-size:14px;padding:6px 8px;border-radius:8px}
+aside.toc a:hover,aside.toc a.act{background:var(--azul-l);color:var(--azul-o)}
+.bloque{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);padding:22px 22px 8px;margin-bottom:20px}
+.bloque>h2{font-size:22px;color:var(--navy);margin-bottom:14px;padding-bottom:10px;border-bottom:3px solid var(--azul-l)}
+.bloque h3{display:flex;align-items:center;gap:10px;font-size:17.5px;color:var(--navy);margin:22px 0 10px}
+.hico{width:32px;height:32px;border-radius:10px;background:var(--azul);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.bloque p,.bloque ul,.bloque figure,.bloque ol,.bloque aside,.bloque dl{margin-bottom:14px}
+.bloque ul{padding-left:22px}.bloque li{margin-bottom:6px}
+.caja{border-radius:12px;padding:12px 14px;border-left:5px solid var(--azul);background:var(--azul-l)}
+.caja .ct{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--azul-o);margin-bottom:4px}
+.caja p{margin:0!important}.caja.error{background:var(--rojo-l);border-color:var(--rojo)}.caja.error .ct{color:var(--rojo)}
+.caja.buena{background:var(--verde-l);border-color:var(--verde)}.caja.buena .ct{color:var(--verde)}
+ol.pasos{list-style:none}
+ol.pasos li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #eef2f7}
+ol.pasos li:last-child{border-bottom:0}
+.pn{width:32px;height:32px;border-radius:50%;background:var(--azul);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+ol.pasos p{margin:2px 0 0!important;color:var(--t2)}
+figure.fig{max-width:var(--w);margin-left:auto;margin-right:auto}
+figure.fig img{width:100%;height:auto;border-radius:12px;border:1px solid var(--borde);display:block;background:#fff}
+figcaption{font-size:13.5px;color:var(--t3);margin-top:6px;text-align:center}
+figure.tabla figcaption{text-align:left;font-weight:700;color:var(--navy);margin:0 0 8px}
+.scroll{overflow-x:auto;border:1px solid var(--borde);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-weight:700;vertical-align:top}
+td{padding:9px 10px;border-top:1px solid #eef2f7;vertical-align:top}
+tbody tr:nth-child(even) td{background:#f8fafd}
+.ej td.bien{background:var(--verde-l)!important}.ej td.mal{background:var(--rojo-l)!important}
+.ej th.hb{background:var(--verde)}.ej th.hm{background:var(--rojo)}.ej tbody th{background:#f1f4f9;color:var(--navy)}
+dl.glosario dt{font-weight:800;color:var(--navy);margin-top:8px}dl.glosario dd{margin-left:0;color:var(--t2)}
+.q{border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:14px}
+.qp{margin-bottom:10px!important}.ops{display:flex;flex-direction:column;gap:8px}
+.op{font:inherit;text-align:left;padding:11px 14px;border-radius:10px;border:1.5px solid var(--borde);background:#fff;cursor:pointer;color:var(--t1)}
+.op:hover{border-color:var(--azul)}.op.si{background:var(--verde-l);border-color:var(--verde)}.op.no{background:var(--rojo-l);border-color:var(--rojo)}
+.exp{margin-top:10px!important;font-size:14.5px;color:var(--t2);background:var(--azul-l);padding:10px 12px;border-radius:10px}
+.marcador{font-weight:800;color:var(--navy)}.nota{color:var(--t3);font-size:14px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:22px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:var(--radio);box-shadow:var(--sombra);padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--t1)}
+a.tarjeta:hover{border-color:var(--azul);transform:translateY(-1px)}
+.tarjeta .ico{width:44px;height:44px;border-radius:12px;background:var(--azul);display:flex;align-items:center;justify-content:center}
+.tarjeta h3{font-size:18px;color:var(--navy)}.tarjeta p{color:var(--t2);font-size:14.5px}
+.tarjeta .ir{margin-top:auto;color:var(--azul);font-weight:700;font-size:14.5px}
+.tarjeta .num{font-size:12px;font-weight:800;color:var(--dorado);letter-spacing:.12em;text-transform:uppercase}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}.links a{font-size:13px;text-decoration:none;background:var(--azul-l);color:var(--azul-o);padding:6px 10px;border-radius:999px;font-weight:600}
+.sec-tit{font-size:22px;color:var(--navy);margin:8px 0 14px}
+footer{background:var(--navy);color:#b9c6dc;font-size:13px}footer .in{max-width:1080px;margin:0 auto;padding:20px 16px}
+.pasos-inicio{counter-reset:p}
+@media (max-width:860px){header.top{position:static}html{scroll-padding-top:12px}.wrap{grid-template-columns:1fr}aside.toc{position:static;max-height:none}nav.roles{margin-left:0}
+ table.apilar thead{display:none}}
+@media (max-width:600px){.bloque{padding:16px 14px 4px}figure.fig{max-width:100%}
+ .scroll{border:0;overflow:visible}.scroll table,.scroll tbody,.scroll tr,.scroll td,.scroll th{display:block;width:100%}
+ .scroll thead{display:none}.scroll tr{border:1px solid var(--borde);border-radius:12px;margin-bottom:10px;overflow:hidden}
+ .scroll td{border-top:1px solid #eef2f7}.scroll td::before{content:attr(data-c);display:block;font-size:12px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+ .scroll tbody tr:nth-child(even) td{background:#fff}}
+@media print{header.top,aside.toc,.hero .acc,#repaso{display:none}.wrap{display:block}.bloque{box-shadow:none;break-inside:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="marca" href="index.html" aria-label="Aprende CONVIVE 360°: inicio">360°</a>
+<div class="tt">Aprende CONVIVE 360°<small>Alcaldía Local de San Cristóbal · Modelo GESEG</small></div>
+<nav class="roles" aria-label="Guías por rol"><a href="index.html" aria-current="page">Inicio</a><a href="funcionario.html">Funcionario</a><a href="lider.html">Líder de área</a><a href="coordinacion.html">Coordinación y agendadores</a></nav></div></header>
+<div class="hero"><div class="in"><div class="ey">Sección de aprendizaje</div><h1>Aprenda a usar CONVIVE 360°, paso a paso</h1><p>Registrar, agendar, reportar y hacer seguimiento: lo que le toca según su rol, con ejemplos ficticios y un repaso al final de cada guía.</p><div class="acc"><a class="btn sec" href="funcionario.html">Empezar como funcionario</a><a class="btn" href="lider.html">Soy líder de área</a></div></div></div>
+<main class="wrap una"><div>
+<h2 class="sec-tit">1. Elija su rol</h2>
+<div class="tarjetas"><a class="tarjeta" href="funcionario.html"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 14.2c2.3.2 4 1.8 4.6 4.8"/></svg></span><h3>Funcionario</h3><p>Si usted agenda y reporta actividades, hace seguimiento a compromisos o es responsable de una zona.</p><span class="ir">Abrir la guía →</span></a><a class="tarjeta" href="lider.html"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z"/><path d="M8.6 12.2l2.3 2.3 4.5-4.6"/></svg></span><h3>Líder de área</h3><p>Si usted acompaña el seguimiento de su área y registra decisiones en el libro del área.</p><span class="ir">Abrir la guía →</span></a><a class="tarjeta" href="coordinacion.html"><span class="ico"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/></svg></span><h3>Coordinación y agendadores</h3><p>Si usted coordina el proyecto, agenda actividades o apoya el seguimiento administrativo.</p><span class="ir">Abrir la guía →</span></a></div>
+<h2 class="sec-tit">2. Conozca el ciclo completo</h2>
+<p class="nota" style="margin:-6px 0 14px">Cada paso tiene su formulario, una presentación corta y una ficha para diligenciar sin errores.</p>
+<div class="tarjetas"><div class="tarjeta"><span class="num">Paso 1</span><h3>Registrar problemáticas</h3><p>Lectura del territorio: qué pasa, dónde y con qué prioridad.</p><div class="links"><a href="https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/" target="_blank" rel="noopener">Abrir el formulario</a><a href="descargas/1_Presentacion_Registrar_problematicas.pdf" download>Presentación</a><a href="descargas/1_Ficha_Tecnica_Diligenciamiento_Problematicas_CONVIVE360.pdf" download>Ficha técnica</a><a href="descargas/1_Diagrama_Procesos_Formulario_Problematicas.pdf" download>Diagrama</a></div></div><div class="tarjeta"><span class="num">Paso 2</span><h3>Agendar actividades</h3><p>Programar en el territorio qué se hará, cuándo, dónde y quién responde.</p><div class="links"><a href="https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/agendamiento/" target="_blank" rel="noopener">Abrir el formulario</a><a href="descargas/2_Presentacion_Agendar_actividades.pdf" download>Presentación</a><a href="descargas/2_Ficha_Tecnica_Diligenciamiento_Agendamiento_CONVIVE360.pdf" download>Ficha técnica</a><a href="descargas/2_Diagrama_Procesos_Agendamiento.pdf" download>Diagrama</a></div></div><div class="tarjeta"><span class="num">Paso 3</span><h3>Reportar lo realizado</h3><p>Contar lo que se hizo, con evidencia, en los 3 días siguientes.</p><div class="links"><a href="https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/reporte/" target="_blank" rel="noopener">Abrir el formulario</a><a href="descargas/3_Presentacion_Reportar_lo_realizado.pdf" download>Presentación</a><a href="descargas/3_Ficha_Tecnica_Diligenciamiento_Reporte_CONVIVE360.pdf" download>Ficha técnica</a><a href="descargas/3_Diagrama_Procesos_Reporte.pdf" download>Diagrama</a></div></div><div class="tarjeta"><span class="num">Paso 4</span><h3>Seguimiento</h3><p>Avisos, compromisos y casos: que nada quede sin reporte ni sin cerrar.</p><div class="links"><a href="https://coloncolonneideryesid-cmd.github.io/registro-problematicas-convive360/compromisos/" target="_blank" rel="noopener">Abrir el formulario</a><a href="descargas/4_Presentacion_Seguimiento.pdf" download>Presentación</a></div></div></div>
+<section class="bloque" id="reglas"><h2>Lo esencial en 6 reglas</h2><ol class="pasos">
+<li><span class="pn">1</span><div><b>Agende antes</b><p>Toda actividad en territorio se agenda con su fecha real, su área y el ID de quien responde.</p></div></li>
+<li><span class="pn">2</span><div><b>Reporte en 3 días</b><p>Desde la fecha de la actividad, con fotos y el punto en el mapa. Si no se hizo, repórtela con «No se realizó».</p></div></li>
+<li><span class="pn">3</span><div><b>Lea sus correos de las 7 a. m.</b><p>De lunes a viernes, un solo correo con todo lo que le toca. Los fines de semana y festivos no se envían.</p></div></li>
+<li><span class="pn">4</span><div><b>Cierre sus compromisos</b><p>Cumplido con evidencia, incumplido o cancelado con motivo, o cambio de fecha (máximo 2 veces).</p></div></li>
+<li><span class="pn">5</span><div><b>Verifique y cierre casos</b><p>A los 30 días de mitigado se verifica; el cierre lo hace otra persona.</p></div></li>
+<li><span class="pn">6</span><div><b>Acompañar, no sancionar</b><p>Una actividad sin reporte no es una «no ejecutada». Lo decide una persona y se separa el error humano del error del sistema.</p></div></li>
+</ol></section>
+<section class="bloque" id="datos"><h2>Protección de datos personales</h2><ul>
+<li>Ley 1581 de 2012: en los formularios no escriba nombres, teléfonos, cédulas, correos ni direcciones de ciudadanos.</li>
+<li>Los funcionarios se identifican por su ID (FUN-…). Esta sección usa solo datos ficticios.</li></ul></section>
+</div></main>
+<footer><div class="in">Aprende CONVIVE 360° · AP-1.0 · 7 de diciembre de 2026 · Sistema descrito: SEG-1.4 · CP-1.3 · CC-1.0.<br>
+Todos los ejemplos usan <strong>datos ficticios</strong>. Material de uso institucional para funcionarios de la Alcaldía Local de San Cristóbal.</div></footer>
+<script>
+document.querySelectorAll('.q').forEach(q=>q.querySelectorAll('.op').forEach(b=>b.addEventListener('click',()=>{
+  if(q.dataset.r)return;q.dataset.r=b.dataset.ok;b.classList.add(b.dataset.ok==='1'?'si':'no');
+  q.querySelectorAll('.op').forEach(o=>{if(o.dataset.ok==='1')o.classList.add('si');o.disabled=true});
+  q.querySelector('.exp').hidden=false;
+  const t=document.querySelectorAll('.q'),r=[...t].filter(x=>x.dataset.r),ok=r.filter(x=>x.dataset.r==='1').length;
+  const m=document.querySelector('.marcador');if(m)m.textContent=r.length===t.length?('Resultado: '+ok+' de '+t.length+(ok===t.length?' · ¡Muy bien!':' · Repase las secciones de arriba.')):'';
+})));
+const enl=[...document.querySelectorAll('aside.toc a')];
+if(enl.length&&'IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){enl.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-30% 0px -60% 0px'});
+document.querySelectorAll('section.bloque[id]').forEach(s=>io.observe(s))}
+</script>
+</body>
+</html>
